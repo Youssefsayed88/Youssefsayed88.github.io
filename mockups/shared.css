@@ -1,0 +1,79 @@
+/* Structure only: what every direction shares. The look is in each page. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { overflow: hidden; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+svg { width: 1.1em; height: 1.1em; flex: none; }
+
+.app { position: relative; height: 100vh; overflow: hidden; }
+
+.level { position: relative; max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+.line { position: relative; width: fit-content; max-width: 100%; }
+.summary { display: flex; flex-direction: column; align-items: flex-start; max-width: 36rem; }
+.sections__map, .thumb__pin { display: none; }
+.heading small { display: block; font-weight: 400; }
+
+/* The staircase, as on the live page: every other column half a row lower. */
+.shelf { --row-gap: 2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--row-gap) 2rem; align-items: start; }
+.thumb { position: relative; aspect-ratio: 16 / 9; }
+.thumb > img:first-child { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb:nth-child(2n) { margin-top: calc(100% * 9 / 32 + var(--row-gap) / 2); }
+
+.avatar { position: absolute; z-index: 3; left: 22%; bottom: 100%; width: 48px; margin: 0 0 -1px -24px; pointer-events: none; }
+.bubble { position: absolute; z-index: 4; left: 22%; bottom: calc(100% + 84px); width: 280px; margin-left: -140px; }
+.bubble__open { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 0.5rem; }
+.bubble__open > :not(.bubble__dwell) { position: relative; }
+.bubble__dwell { position: absolute; inset: 0; transform: scaleX(0.42); transform-origin: left; }
+.bubble__tail { position: absolute; left: 50%; top: 100%; }
+
+kbd { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.3rem; font: inherit; font-size: 0.7rem; font-weight: 600; line-height: 1; }
+kbd.wide { padding: 0 0.5rem; }
+.hints { display: flex; align-items: center; gap: 1.1rem; }
+.hints li { display: flex; align-items: center; gap: 0.3rem; }
+
+.tools { display: flex; align-items: center; gap: 0.4rem; }
+.tool { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+
+.panel__media { position: relative; flex: none; aspect-ratio: 16 / 9; background: #0e0e11; }
+.panel__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.panel__play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; }
+.panel__play svg { width: 28px; height: 28px; margin-left: 3px; }
+.panel__time { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.25); }
+.panel__time i { display: block; width: 0; height: 100%; }
+.panel { display: flex; flex-direction: column; overflow: hidden; }
+.panel__body { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.panel__nav { display: flex; justify-content: space-between; gap: 1rem; flex: none; }
+
+.door { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; overflow: auto; }
+.door__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.door__card { position: relative; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; }
+.door__title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.door__meta { margin-top: auto; }
+
+.touch { display: none; position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.touch__stick { position: absolute; left: 26px; bottom: 34px; width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; }
+.touch__stick i { width: 48px; height: 48px; border-radius: 50%; translate: 16px 0; }
+.touch__btn { position: absolute; border-radius: 50%; display: grid; place-items: center; font-weight: 700; }
+.touch__btn--jump { right: 22px; bottom: 34px; width: 92px; height: 92px; }
+.touch__btn--open { right: 124px; bottom: 28px; width: 66px; height: 66px; font-size: 0.8rem; }
+
+/* Views */
+body:not([data-view="door"]) .door { display: none; }
+body:not([data-view="panel"]) .panel, body:not([data-view="panel"]) .scrim { display: none; }
+body[data-view="panel"] .bubble { display: none; }
+body[data-view="door"] .touch, body[data-view="panel"] .touch { display: none !important; }
+
+@media (max-width: 560px) {
+  .level { padding: 0 1rem; }
+  .shelf { --row-gap: 1.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--row-gap) 1rem; }
+  .hints, .coords { display: none !important; }
+  .touch { display: block; }
+  .avatar { left: 70%; width: 44px; margin-left: -22px; }
+  .bubble { left: auto; right: -4px; margin: 0; width: 262px; bottom: calc(100% + 78px); }
+  .bubble__tail { left: calc(100% - 0.3 * (50vw - 1.5rem) - 4px); }
+  .door__choices { grid-template-columns: 1fr; }
+}

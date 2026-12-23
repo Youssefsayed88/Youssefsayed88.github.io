@@ -80,7 +80,10 @@ await sleep(2500)
 // Strip the interactive chrome and caption the shot. A share card has to say
 // whose portfolio it is even as a thumbnail in a LinkedIn feed.
 await cdp.eval(`(() => {
-  for (const s of ['.controls', '.hud', '.wip', '.touch']) document.querySelector(s)?.remove()
+  for (const s of ['.controls', '.hud', '.wip', '.touch', '.rail']) document.querySelector(s)?.remove()
+  // The card is always the light sheet, whatever theme this machine prefers:
+  // the caption below is written in its paper and ink.
+  document.documentElement.dataset.theme = 'light'
 
   // The page's own paper and ink, so the card looks like the site it links to.
   const card = document.createElement('div')
@@ -88,15 +91,15 @@ await cdp.eval(`(() => {
     // Solid paper under the words, fading out only above them: a thinner fade
     // left the thumbnails in the second row showing through the name.
     'position:fixed', 'inset:auto 0 0 0', 'padding:4.5rem 3rem 2.4rem',
-    'background:linear-gradient(to top, rgba(245,243,238,1) 72%, rgba(245,243,238,0) 100%)',
+    'background:linear-gradient(to top, rgba(251,249,241,1) 72%, rgba(251,249,241,0) 100%)',
     'font-family:system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
-    'color:#1f1f24', 'z-index:999',
+    'color:#1e2b48', 'z-index:999',
   ].join(';')
   card.innerHTML =
-    '<div style="font-size:3.1rem;font-weight:700;letter-spacing:-0.02em;line-height:1.05">' +
+    '<div style="font-family:Kalam, cursive;font-size:3.4rem;font-weight:700;line-height:1.05">' +
       ${JSON.stringify(OWNER.name)} +
     '</div>' +
-    '<div style="margin-top:0.45rem;font-size:1.45rem;color:#55555c">' +
+    '<div style="margin-top:0.45rem;font-size:1.45rem;color:#68708a">' +
       ${JSON.stringify(OWNER.title)} + ' &middot; a portfolio you play through' +
     '</div>'
   document.body.appendChild(card)

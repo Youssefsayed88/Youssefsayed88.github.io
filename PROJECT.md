@@ -1,6 +1,6 @@
 # Youssef Mohamed — Portfolio Platformer
 
-Status document. Last updated 2026-09-14. The M12 and M13 work described below
+Status document. Last updated 2026-12-23 (section 3c; the rest dates from 2026-09-14). The M12 and M13 work described below
 is committed on the `platformer` branch, which is **not yet merged into `main`**.
 
 ---
@@ -250,6 +250,59 @@ and orange tokens. They are copied into `scripts/build-classic.mjs`, because tha
 page is meant to cost one request. It also borrows the platformer's marks: an ink
 line along the top of each project card, like the ledges, and the same orange
 outline for a deep-linked card.
+
+---
+
+## 3c. M14: the level sketch (2026-12-23, branch `sketch-redesign`, uncommitted)
+
+The level is redrawn as its own design drawing: graph paper, blue-black ink, a
+red pencil and a highlighter. Chosen from six mockups, which are kept under
+`mockups/` (open `mockups/index.html`; `f-sketch.html` is the one built).
+
+- **Ledges** are an inked line with hatching under it, wobbled by one SVG
+  filter (`#pen`, inline in `index.html`). The line's top edge is still the
+  platform's top edge, and the drawing is a pseudo-element, so no platform
+  moved because of it.
+- **Thumbnails** are photos taped to the page. The white border is inside the
+  box (`border-box` with the 16:9 on the box), so a photo is exactly as tall as
+  the bare thumbnail was; the caption, tape and pin are absolutely positioned
+  outside the flow. The reach audit passes at all 17 widths with `--row-gap`
+  raised to 2.6rem for the caption. That gap is the one number to watch.
+- **Found projects.** Opening a project by any route marks it found
+  (`src/game/found.js`, localStorage key `found-projects`): its tape is swapped
+  for a red pin, its caption gets a tick, and the tally in the top strip gains
+  a stroke.
+- **Chrome.** The corner controls are a strip along the top (tally left, tools
+  right); the hint is a legend along the bottom; the section rail is a stack
+  of index tabs on the right edge. `classic.html` shares the rail's markup but
+  keeps its own track-and-dots drawing, and hides the tab numbers.
+  `Camera.js` reserves were raised for the two strips.
+- **Red-pencil notes** state the level's real rules where they apply (where the
+  robot drops in, that every line is a ledge, that half a row down is one hop).
+  Decorative: `aria-hidden`, playing only, 1000px and wider.
+- **Type.** Kalam (OFL, self-hosted in `public/fonts/`) for headings, notes and
+  chrome; the body stays in the system face. Still no request off the site.
+- **Dark theme** is the same drawing as a blueprint. `classic.html` and
+  `404.html` take the new palette through the copied tokens in
+  `scripts/build-classic.mjs`.
+- **Numbers.** Projects can carry `stats` with a `statsAsOf` date: public
+  figures read off the game's own store or portal page. Shown in the panel, on
+  the plain page and given to the chatbot. They go stale; re-read the pages and
+  move the date.
+- **Content, same day.** Four of his own CrazyGames releases joined the Games
+  wing (I Am The Manager, My Football Hero, Table Tennis Champions, ShapeFront)
+  with their covers and preview videos, and Thaka International became the
+  current role. The four new `role` lines are a placeholder that says only
+  that he self-published them, which is as far as his CV goes: they still need
+  his own words, like every other one.
+- **CV of December 2026.** The summary, experience bullets, education lines
+  and skills in `src/data/profile.js` are now that CV's wording, and the file
+  itself is what the CV link downloads. One disagreement is left standing on
+  purpose: the CV says Sinai Heroes has 50K+ downloads, the site says 100K+,
+  which is what Google Play showed on 2026-12-23.
+- **The plain page** takes the sketch too: graph paper, handwritten headings,
+  project cards as taped index cards, the same section tabs. It stays one
+  request plus the two font files, and prints as before.
 
 ---
 

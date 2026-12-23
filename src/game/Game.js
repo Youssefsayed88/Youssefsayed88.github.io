@@ -9,6 +9,7 @@ import Audio from '../ui/Audio.js'
 import Level from './Level.js'
 import Camera from './Camera.js'
 import Avatar from './Avatar.js'
+import Found from './found.js'
 import { createBody, stepBody } from './physics.js'
 import { BODY_HALF_WIDTH, PLAYER_HEIGHT } from './movement.js'
 import { projects, WINGS } from '../data/projects.js'
@@ -73,6 +74,14 @@ export default class Game {
     })
 
     this.projects = new Map(projects.map((p) => [p.id, p]))
+
+    // The projects this visitor has already opened, from this visit or an
+    // earlier one: pinned on the page, and counted in the corner.
+    this.found = new Found(projects.map((p) => p.id))
+    for (const p of projects) {
+      if (this.found.has(p.id)) this.level.platformForProject(p.id)?.el.classList.add('is-found')
+    }
+    this.hud.setFound(this.found.count, this.found.total)
 
     // The chatbot, when the build has one (see src/chat/config.js). Its bar
     // sits where the touch controls are, so they make way while it is open.
@@ -274,6 +283,10 @@ export default class Game {
     this.body = { ...this.body, vx: 0 }
     this.modal.show(project)
     track('open-project', { project: id })
+    if (this.found.add(id)) {
+      this.level.platformForProject(id)?.el.classList.add('is-found')
+      this.hud.setFound(this.found.count, this.found.total)
+    }
   }
 
   // The portal: out of sight at the bottom, a flight up the whole page, and a

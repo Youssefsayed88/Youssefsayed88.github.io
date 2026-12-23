@@ -8,6 +8,7 @@
 // and never the video.
 
 import { track, trackAttrs } from '../core/analytics.js'
+import { formatAsOf } from '../data/projects.js'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -117,7 +118,16 @@ export default class Modal {
     const eyebrow = [p.company, p.tech?.[0]].filter(Boolean).join(' · ')
 
     const role = p.role
-      ? `<p class="modal__role">${esc(p.role)}</p>`
+      ? `<p class="modal__role"><span class="modal__label">what I built</span>${esc(p.role)}</p>`
+      : ''
+
+    // Public figures off the game's own store page; see `stats` in projects.js.
+    const stats = p.stats?.length
+      ? `<span class="modal__label">the numbers</span>
+      <ul class="modal__stats">${p.stats.map((s) =>
+          `<li><span class="modal__stat-value">${esc(s.value)}</span><span class="modal__stat-label">${esc(s.label)}</span></li>`,
+        ).join('')}</ul>
+      ${p.statsAsOf ? `<p class="modal__asof">From the game's store page and developer dashboard, read ${esc(formatAsOf(p.statsAsOf))}.</p>` : ''}`
       : ''
 
     const tech = p.tech?.length
@@ -135,6 +145,7 @@ export default class Modal {
       <h2 class="modal__title" id="modal-title">${esc(p.title)}</h2>
       ${role}
       <p class="modal__blurb">${esc(p.blurb)}</p>
+      ${stats}
       ${tech}
       ${links}
     `

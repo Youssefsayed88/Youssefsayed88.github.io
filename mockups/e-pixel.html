@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E · Jam night</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* E — "Jam night". A pixel-art night level, for someone who started at a game
+   jam and plays Dead Cells and Stardew. The 3D robot is rendered small and
+   scaled up without smoothing, so it becomes a sprite. The robot no longer
+   talks in a bubble over the level: it talks in a dialogue box, with its
+   portrait, the way these games do it.
+   The typeface is Jersey 20 (Open Font License), set only at 20, 40 and 60 px,
+   the sizes its pixel grid lands on exactly, self-hosted, so no
+   request leaves the site. */
+@font-face { font-family: "Jersey 20"; src: url(fonts/jersey-20.woff2) format("woff2"); }
+:root {
+  --night: #151a30; --deep: #0e1226; --far: #1d2444;
+  --tile: #2b3358; --tile-hi: #3f4a82; --tile-lo: #1b2040;
+  --moss: #63c98f; --moss-d: #2f8f6a; --cream: #fbf0d0; --dim: #8f98c4;
+  --orange: #f39a2d; --orange-hi: #ffc267; --orange-d: #b65c1e; --coin: #ffd34d;
+  --pixel: "Jersey 20", "Cascadia Mono", Consolas, monospace;
+  --px: 4px;
+  --step: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
+  --stars: linear-gradient(#fff, #fff) 7% 14% / 2px 2px, linear-gradient(#fff, #fff) 19% 33% / 2px 2px, linear-gradient(var(--dim), var(--dim)) 31% 9% / 2px 2px, linear-gradient(#fff, #fff) 44% 24% / 4px 4px, linear-gradient(var(--dim), var(--dim)) 58% 12% / 2px 2px, linear-gradient(#fff, #fff) 66% 38% / 2px 2px, linear-gradient(#fff, #fff) 79% 17% / 2px 2px, linear-gradient(var(--coin), var(--coin)) 88% 30% / 4px 4px, linear-gradient(var(--dim), var(--dim)) 94% 8% / 2px 2px, linear-gradient(#fff, #fff) 3% 52% / 2px 2px, linear-gradient(var(--dim), var(--dim)) 73% 55% / 2px 2px, linear-gradient(#fff, #fff) 97% 61% / 2px 2px, linear-gradient(var(--dim), var(--dim)) 12% 71% / 2px 2px;
+  --hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 80' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%231d2444' d='M0 80V52h12v-8h16v-8h20v8h12v12h20v-16h8v-12h24v12h12v20h28v-12h16v-16h12v-8h20v12h16v16h20v-24h12v-8h20v16h16v16h4v28z'/%3E%3Cpath fill='%23191f3b' d='M0 80V68h24v-8h32v8h40v-12h28v12h44v-8h36v-8h24v12h40v-8h28v12h24v12z'/%3E%3C/svg%3E");
+}
+body { background: var(--night); color: var(--cream); font-family: var(--pixel); font-size: 20px; line-height: 1.2; font-synthesis: none; }
+.app { background: var(--stars); background-repeat: no-repeat; }
+.app::before { content: ""; position: absolute; inset: auto 0 0 0; height: 42%; background: var(--hills) bottom / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+
+/* ---- HUD: one row along the top ---- */
+.top { position: absolute; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; gap: 1.1rem; padding: 0.6rem 1.1rem; background: var(--deep); box-shadow: 0 4px 0 var(--tile); }
+.brand, .sections__title, .sections__n, .sections__label { display: none; }
+.sections { display: flex; align-items: center; gap: 0.7rem; }
+.sections::before { content: "WORLD 2  GAMES"; white-space: pre; font-weight: 700; }
+.sections ol { display: flex; align-items: center; gap: 4px; }
+.sections a { display: flex; }
+.sections__dot { width: 12px; height: 12px; background: var(--tile-hi); }
+.sections .is-done .sections__dot { background: var(--moss); }
+.sections .is-current .sections__dot { width: 16px; height: 16px; background: var(--orange); box-shadow: inset -4px -4px 0 var(--orange-d); }
+.found { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; font-weight: 700; }
+.found__icon, .found__label, .found__bar { display: none; }
+.found::before, .thumb__badge { content: ""; width: 14px; height: 14px; background: var(--coin); box-shadow: inset -3px -3px 0 #c98a1a, inset 3px 3px 0 #fff3b0; }
+.found__count i { margin: 0 0.1em; font-style: normal; color: var(--dim); }
+.tools { gap: 0.4rem; }
+.tool { height: 2.2rem; padding: 0 0.7rem; background: var(--tile); border: 0; color: var(--cream); box-shadow: inset 0 4px 0 var(--tile-hi), inset 0 -4px 0 var(--tile-lo); clip-path: var(--step); font-size: 20px; }
+.tool--icon { width: 2.2rem; padding: 0; justify-content: center; }
+.tool--icon span { display: none; }
+.tool--chat { background: var(--moss-d); box-shadow: inset 0 4px 0 var(--moss), inset 0 -4px 0 #1f6a4d; }
+.tool--exit { background: var(--cream); color: var(--night); box-shadow: inset 0 -4px 0 #cdbf95; font-weight: 700; }
+
+.bottom { position: absolute; z-index: 10; top: 5.4rem; left: 1.1rem; font-size: 20px; color: var(--dim); }
+.where, .coords { display: none; }
+.hints { flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+.bottom kbd { min-width: 1.35rem; height: 1.35rem; background: var(--tile); color: var(--cream); box-shadow: inset 0 -3px 0 var(--tile-lo); font-size: 20px; }
+
+/* ---- Level: tiles with moss on top ---- */
+.level { padding-top: 4.9rem; margin-top: -10.6rem; }
+.line { padding: 1rem 1rem 0.7rem; background: linear-gradient(90deg, var(--moss-d) 50%, transparent 0) 0 8px / 8px 4px repeat-x, var(--tile); box-shadow: inset 0 4px 0 var(--moss), inset 0 8px 0 var(--moss-d), inset 0 -4px 0 var(--tile-lo); clip-path: var(--step); line-height: 1.4; }
+.name { padding: 0.75rem 1.4rem 0.75rem; background: var(--orange); color: var(--night); box-shadow: inset 0 4px 0 var(--orange-hi), inset 0 -8px 0 var(--orange-d); --px: 8px; font-size: 60px; font-weight: 700; line-height: 1; }
+.role { margin-top: 1rem; font-size: 20px; }
+.summary { gap: 1rem; margin-top: 1.4rem; max-width: 40rem; }
+.heading { display: flex; align-items: baseline; gap: 0.8rem; min-width: 22rem; margin-top: 1.9rem; font-size: 40px; font-weight: 700; line-height: 1.2; }
+.heading__n { display: none; }
+.heading small { font-size: 20px; color: var(--dim); }
+
+.shelf { margin-top: 1.9rem; }
+.thumb { background: var(--tile-lo); box-shadow: 0 0 0 4px var(--tile); }
+.thumb::before { content: ""; position: absolute; z-index: 1; left: -4px; right: -4px; top: -4px; height: 8px; background: linear-gradient(var(--moss) 50%, var(--moss-d) 0); }
+.thumb__plate { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: 0 0.5rem 0.1rem; background: var(--deep); font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thumb__plate b { display: none; }
+/* A coin slot: empty until the project has been opened. */
+.thumb__badge { position: absolute; z-index: 1; right: 6px; top: 10px; background: var(--deep); box-shadow: inset 0 0 0 2px var(--dim); }
+.thumb__badge svg { display: none; }
+.thumb.is-found .thumb__badge { background: var(--coin); box-shadow: inset -3px -3px 0 #c98a1a, inset 3px 3px 0 #fff3b0; }
+.thumb.is-target { box-shadow: 0 0 0 4px var(--orange), 0 0 0 8px var(--night), 0 0 0 12px var(--orange-d); }
+.thumb.is-target::before { background: linear-gradient(var(--orange-hi) 50%, var(--orange) 0); }
+
+/* The robot, as a sprite. */
+.avatar, .door__robot { content: url(robot-px.png); image-rendering: pixelated; }
+
+/* ---- The robot talks in a dialogue box, not over the level ---- */
+.bubble { position: fixed; left: 50%; right: auto; bottom: 1.25rem; translate: -50% 0; width: min(54rem, calc(100% - 2.5rem)); min-height: 7.4rem; margin: 0; padding: 0.75rem 9rem 0.8rem 7.4rem; background: var(--deep); box-shadow: 0 0 0 4px var(--cream), 0 0 0 8px var(--deep); }
+.bubble::before { content: ""; position: absolute; left: 0.9rem; top: 0.9rem; width: 5.5rem; height: 5.5rem; background: var(--tile) url(robot-px.png) center 70% / auto 80% no-repeat; image-rendering: pixelated; box-shadow: inset 0 0 0 4px var(--tile-hi); }
+.bubble__eyebrow { font-size: 20px; color: var(--dim); }
+.bubble__title { font-size: 20px; line-height: 1.2; color: var(--orange); }
+.bubble__detail { margin-top: 0.15rem; font-size: 20px; line-height: 1.35; }
+.bubble__open { position: absolute; right: 1rem; bottom: 1rem; padding: 0.25rem 0.8rem 0.4rem; background: var(--orange); border: 0; color: var(--night); box-shadow: inset 0 -4px 0 var(--orange-d); clip-path: var(--step); font-weight: 700; }
+.bubble__dwell { background: var(--orange-hi); bottom: 4px; }
+.bubble kbd { min-width: 1.3rem; height: 1.3rem; background: var(--night); color: var(--cream); }
+.bubble__tail { display: none; }
+
+/* ---- Project: the pause menu ---- */
+.scrim { position: absolute; inset: 0; z-index: 25; background: rgba(8, 10, 24, 0.8); }
+.panel { position: absolute; left: 50%; top: 50%; z-index: 30; translate: -50% -50%; width: min(46rem, calc(100% - 2.5rem)); max-height: calc(100% - 3rem); background: var(--deep); box-shadow: 0 0 0 4px var(--cream), 0 0 0 8px var(--deep); }
+.panel__head { display: flex; align-items: center; flex: none; padding: 0.55rem 0.7rem 0.55rem 1.1rem; }
+.panel__head::before { content: ""; width: 14px; height: 14px; margin-right: 0.6rem; background: var(--coin); box-shadow: inset -3px -3px 0 #c98a1a, inset 3px 3px 0 #fff3b0; }
+.panel__kicker { color: var(--dim); }
+.panel__headtitle, .panel__eyebrow { display: none; }
+.panel__close { margin-left: auto; width: 2rem; height: 2rem; padding: 0 0 4px; background: var(--tile); border: 0; color: var(--cream); box-shadow: inset 0 -4px 0 var(--tile-lo); clip-path: var(--step); font-size: 20px; line-height: 1; }
+.panel__media { aspect-ratio: auto; height: min(37vh, 296px); }
+.panel__play { border-radius: 0; background: var(--orange); color: var(--night); box-shadow: inset 0 -6px 0 var(--orange-d); --px: 8px; clip-path: var(--step); }
+.panel__time { height: 4px; }
+.panel__time i { background: var(--orange); }
+.panel__body { padding: 0.9rem 1.2rem 1.1rem; }
+.panel__title { font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--orange); }
+.panel__fields { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0.7rem 1.5rem; margin-top: 0.5rem; }
+.field--role { grid-row: span 2; }
+.field--tech { grid-column: 2; }
+.field dt { font-size: 20px; color: var(--moss); }
+/* Long text stays in an ordinary typeface: this is the part people read. */
+.field dd { font-family: "Segoe UI", system-ui, sans-serif; font-size: 0.88rem; color: #cfd4ec; }
+.field--role dd { font-size: 20px; color: var(--cream); }
+.chips li { padding: 0 0.55rem 0.1rem; background: var(--tile); font-family: var(--pixel); font-size: 20px; color: var(--cream); }
+.panel__links { margin-top: 0.9rem; }
+.panel__links a { display: inline-block; padding: 0.25rem 1rem 0.45rem; background: var(--moss); color: var(--night); box-shadow: inset 0 -4px 0 var(--moss-d); clip-path: var(--step); font-weight: 700; }
+.panel__nav { padding: 0.55rem 1.1rem 0.65rem; border-top: 4px solid var(--tile); color: var(--dim); font-size: 20px; }
+
+/* ---- Front door: a title screen with a menu ---- */
+.door { padding: 1.25rem; background: var(--stars), var(--hills) bottom / 100% 42% no-repeat, var(--night); background-repeat: no-repeat; }
+.door__inner { width: min(40rem, 100%); text-align: center; }
+.door__titlebar, .door__tag, .door__arrow { display: none; }
+.door__robot { display: block; width: 72px; margin: 0 auto 0.6rem; }
+.door__name { font-size: 60px; font-weight: 700; line-height: 1; text-shadow: 4px 4px 0 var(--orange-d); }
+.door__role { margin-top: 0.9rem; color: var(--dim); }
+.door__lede { margin: 2.2rem 0 0.8rem; color: var(--moss); }
+.door__choices { grid-template-columns: 1fr; gap: 0.5rem; }
+.door__card { padding: 0.75rem 1.1rem 0.85rem 3.2rem; background: none; border: 0; color: var(--cream); gap: 0.2rem; }
+/* The cursor sits on the choice the keyboard would pick. */
+.door__card--play { background: var(--tile); box-shadow: inset 0 -4px 0 var(--tile-lo); clip-path: var(--step); }
+.door__card--play::before { content: "▶"; position: absolute; left: 1.1rem; top: 0.8rem; color: var(--orange); font-size: 20px; }
+.door__title { font-size: 40px; font-weight: 700; }
+.door__desc { font-family: "Segoe UI", system-ui, sans-serif; font-size: 0.9rem; color: #cfd4ec; }
+.door__meta { font-size: 20px; color: var(--dim); }
+
+/* ---- Touch ---- */
+.touch__stick { border-radius: 0; background: rgba(43, 51, 88, 0.85); box-shadow: inset 0 0 0 4px var(--tile-hi); clip-path: var(--step); --px: 12px; }
+.touch__stick i { border-radius: 0; background: var(--cream); box-shadow: inset -4px -4px 0 #cdbf95; }
+.touch__btn { border: 0; border-radius: 0; clip-path: var(--step); --px: 12px; font-family: var(--pixel); }
+.touch__btn--jump { background: var(--orange); color: var(--night); box-shadow: inset 0 -8px 0 var(--orange-d); padding-bottom: 6px; font-size: 20px; }
+.touch__btn--open { background: var(--tile); color: var(--cream); box-shadow: inset 0 -6px 0 var(--tile-lo); --px: 8px; padding-bottom: 5px; }
+
+@media (max-width: 560px) {
+  .top { flex-wrap: wrap; gap: 0.5rem 0.6rem; padding: 0.65rem 0.75rem; }
+  .sections { gap: 0.5rem; font-size: 20px; }
+  .sections::before { content: "W2 GAMES"; }
+  .sections__dot { width: 9px; height: 9px; }
+  .sections .is-current .sections__dot { width: 13px; height: 13px; }
+  .tools { width: 100%; justify-content: flex-end; }
+  .tool--chat, .tool--cv { width: 2.2rem; padding: 0; justify-content: center; }
+  .tool--chat span, .tool--cv span { display: none; }
+  .level { padding-top: 6.6rem; margin-top: 0; }
+  .name { --px: 4px; padding: 0.55rem 0.9rem; font-size: 40px; }
+  .role { font-size: 20px; }
+  .summary { display: none; }
+  .heading { min-width: 60%; margin-top: 1.3rem; font-size: 40px; }
+  .bubble { top: 6.3rem; bottom: auto; width: calc(100% - 1.75rem); min-height: 0; padding: 0.7rem 0.8rem 3rem 5.4rem; }
+  .level { margin-top: 5.5rem !important; }
+  .bubble::before { left: 0.7rem; top: 0.75rem; width: 4rem; height: 4rem; }
+  .bubble__detail { font-size: 20px; }
+  .bubble__open { right: 0.8rem; bottom: 0.7rem; }
+  .panel { width: calc(100% - 1.5rem); max-height: calc(100% - 1.75rem); }
+  .panel__media { height: 196px; }
+  .panel__fields { grid-template-columns: 1fr; }
+  .field--tech { grid-column: auto; }
+  .door { place-items: start center; }
+  .door__robot { margin-top: 2rem; }
+  .door__name { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+<script src="shared.js"></script>
+</body>
+</html>

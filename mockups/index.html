@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio redesign: round two</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root { --bg: #f2f1ee; --ink: #1b1b1f; --muted: #5c5c63; --rule: #d6d4ce; --card: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121214; --ink: #ececea; --muted: #a2a2a8; --rule: #303036; --card: #1b1b1f; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1500px; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem; }
+h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.01em; }
+.lede { margin: 0.3rem 0 0; max-width: 62rem; color: var(--muted); }
+.lede a { color: inherit; }
+
+.switch { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 1.25rem 0 0; padding: 0.7rem 0; background: var(--bg); border-bottom: 1px solid var(--rule); }
+.switch span { color: var(--muted); font-size: 0.85rem; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--card); }
+.seg button { font: inherit; font-size: 0.88rem; padding: 0.4rem 0.9rem; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+.dir { margin-top: 2.5rem; }
+.dir__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; }
+.dir h2 { margin: 0; font-size: 1.25rem; }
+.dir__head a { font-size: 0.85rem; color: var(--muted); }
+.dir__what { margin: 0.35rem 0 0; max-width: 68rem; color: var(--muted); }
+.dir ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.25rem 2rem; margin: 0.7rem 0 0; padding: 0 0 0 1.1rem; max-width: 80rem; font-size: 0.9rem; }
+.dir li b { font-weight: 600; }
+
+.frames { display: flex; gap: 20px; margin-top: 1rem; }
+.frame { position: relative; flex: none; overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
+.frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+.frame--phone { border-radius: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Portfolio redesign: round two</h1>
+  <p class="lede">Three new directions, each starting from something that is yours rather than from a style. The same scene in each: the robot standing on LU RUN in the Games section. Desktop on the left, phone on the right. Static mockups, nothing is playable here. All three keep what the game depends on: every block is still a short platform measured from the real page.</p>
+
+  <div class="switch">
+    <span>Screen</span>
+    <div class="seg" id="views">
+      <button type="button" data-view="play" aria-pressed="true">Playing</button>
+      <button type="button" data-view="panel" aria-pressed="false">Project open</button>
+      <button type="button" data-view="door" aria-pressed="false">Front door</button>
+    </div>
+  </div>
+
+  <section class="dir" data-file="d-lowpoly.html">
+    <div class="dir__head"><h2>D · Cut from the robot</h2><a href="d-lowpoly.html" target="_blank">open full size</a></div>
+    <p class="dir__what">The closest to C: solid blocks in a world. But built the way your robot is built: flat-shaded faces, no outlines, no gradients, no shadows, in the robot's own orange and steel.</p>
+    <ul>
+      <li><b>Platforms:</b> each block has a lit top face you stand on, a front face with the words, a dark underside and one cut corner.</li>
+      <li><b>Layout:</b> a minimap of the whole level down the left: one cell per platform, the orange cell is the robot.</li>
+      <li><b>Project:</b> a wide display case, video beside the words instead of above them.</li>
+      <li><b>Type:</b> Bahnschrift on Windows, DIN on Apple devices; nothing to download.</li>
+    </ul>
+    <div class="frames"></div>
+  </section>
+
+  <section class="dir" data-file="e-pixel.html">
+    <div class="dir__head"><h2>E · Jam night</h2><a href="e-pixel.html" target="_blank">open full size</a></div>
+    <p class="dir__what">Also from C, taken toward the games you play and the jam you started at: a pixel-art night level. The 3D robot is drawn small and scaled up without smoothing, so it becomes a sprite.</p>
+    <ul>
+      <li><b>Layout:</b> the robot stops talking in a bubble over the level and talks in a dialogue box with its portrait, so nothing covers the platforms.</li>
+      <li><b>Platforms:</b> tiles with moss on top; a coin slot on each thumbnail fills when the project has been opened.</li>
+      <li><b>Project:</b> the pause menu. <b>Front door:</b> a title screen with a menu cursor.</li>
+      <li><b>Type:</b> a pixel face for the game, an ordinary one for the long text people actually read.</li>
+    </ul>
+    <div class="frames"></div>
+  </section>
+
+  <section class="dir" data-file="f-sketch.html">
+    <div class="dir__head"><h2>F · Level sketch</h2><a href="f-sketch.html" target="_blank">open full size</a></div>
+    <p class="dir__what">Not from C: the level as its own design drawing on graph paper. The red pencil notes are the level's real rules, which no other portfolio could have.</p>
+    <ul>
+      <li><b>Platforms:</b> inked ground lines with hatching underneath, the way a level sketch marks solid ground; screenshots taped in.</li>
+      <li><b>Layout:</b> sections are index tabs down the edge of the page; projects found is a tally.</li>
+      <li><b>Project:</b> an index card with the screenshot taped to it.</li>
+      <li><b>Type:</b> handwriting for headings and notes, an ordinary face for body text.</li>
+    </ul>
+    <div class="frames"></div>
+  </section>
+
+  <p class="lede" style="margin-top:3rem">Round one, for reference: <a href="a-paper.html" target="_blank">A · Contents page</a> · <a href="b-scene.html" target="_blank">B · Scene view</a> · <a href="c-arcade.html" target="_blank">C · Toy box</a></p>
+</div>
+
+<script>
+const D = { w: 1280, h: 800 }, P = { w: 390, h: 800 }, GAP = 20
+let view = 'play'
+const dirs = [...document.querySelectorAll('.dir')]
+
+for (const dir of dirs) {
+  const frames = dir.querySelector('.frames')
+  for (const [cls, size] of [['frame--desktop', D], ['frame--phone', P]]) {
+    const frame = document.createElement('div')
+    frame.className = `frame ${cls}`
+    const iframe = document.createElement('iframe')
+    iframe.width = size.w; iframe.height = size.h
+    iframe.title = `${dir.querySelector('h2').textContent}, ${cls === 'frame--phone' ? 'phone' : 'desktop'}`
+    iframe.src = `${dir.dataset.file}#${view}`
+    frame.append(iframe); frames.append(frame)
+    frame._size = size
+  }
+}
+
+function layout() {
+  for (const dir of dirs) {
+    const frames = dir.querySelector('.frames')
+    const scale = Math.min(1, (frames.clientWidth - GAP) / (D.w + P.w))
+    for (const frame of frames.children) {
+      frame.style.width = `${frame._size.w * scale}px`
+      frame.style.height = `${frame._size.h * scale}px`
+      frame.firstChild.style.transform = `scale(${scale})`
+    }
+  }
+}
+addEventListener('resize', layout)
+layout()
+
+document.getElementById('views').addEventListener('click', (e) => {
+  const button = e.target.closest('button')
+  if (!button) return
+  view = button.dataset.view
+  for (const b of e.currentTarget.children) b.setAttribute('aria-pressed', String(b === button))
+  for (const iframe of document.querySelectorAll('iframe')) iframe.contentWindow.location.replace(`${iframe.src.split('#')[0]}#${view}`)
+})
+</script>
+</body>
+</html>

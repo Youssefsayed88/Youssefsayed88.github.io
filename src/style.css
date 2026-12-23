@@ -1,51 +1,86 @@
 *, *::before, *::after { box-sizing: border-box; }
 
-/* A plain page: paper, ink, and one warm accent taken from the robot. Every
-   colour is a token here, and the dark variant below redefines only these.
+/* The level's own design drawing: graph paper, blue-black ink, a red pencil
+   and a highlighter. Every colour is a token here, and the dark variant below
+   (the same drawing as a blueprint) redefines only these.
 
    Dark follows the system unless the visitor picked a theme with the toggle,
    which sets data-theme on <html> (see src/ui/theme.js, and the inline script
    in index.html's head that applies it before first paint). The dark tokens
    appear twice because a media query and an attribute cannot share a block. */
+@font-face { font-family: Kalam; font-weight: 400; font-display: swap; src: url(/fonts/kalam-400.woff2) format("woff2"); }
+@font-face { font-family: Kalam; font-weight: 700; font-display: swap; src: url(/fonts/kalam-700.woff2) format("woff2"); }
+
 :root {
   color-scheme: light;
-  --bg: #f5f3ee;
-  --ground: #ebe7de;
+  --bg: #fbf9f1;
+  --ground: #f1eddf;
   --surface: #ffffff;
-  --ink: #1f1f24;
-  --muted: #55555c;
-  --faint: #8b8a90;
-  --rule: #dcd8cf;
-  --accent: #e0782f;
+  --ink: #1e2b48;
+  --muted: #47516e;
+  --faint: #68708a;
+  --rule: #cfd6e0;
+  /* The red pencil. */
+  --accent: #d5412c;
   /* A filled ink button, hovered; a surface button, hovered. */
-  --ink-hover: #3a3a42;
-  --surface-hover: #efece5;
-  --shadow: rgba(31, 31, 36, 0.1);
+  --ink-hover: #33426a;
+  --surface-hover: #f3f0e4;
+  --shadow: rgba(30, 43, 72, 0.16);
+  /* The paper's squares, fine and every fifth. */
+  --grid: #d6e4ec;
+  --grid-2: #b9cfdc;
+  /* The highlighter, and the two tapes. */
+  --hl: #ffe45c;
+  --tape: rgba(255, 222, 120, 0.74);
+  --tape-2: rgba(190, 226, 205, 0.82);
+  /* The white border of a taped-in photo, the same in either theme. */
+  --photo: #ffffff;
+  /* Text on the red pencil, and how strongly a section tab takes its colour. */
+  --on-accent: #ffffff;
+  --tab-mix: 100%;
   /* The line along the top of every platform. */
   --ledge: 3px;
   --gutter: clamp(1rem, 4vw, 2rem);
+  /* Handwriting: headings, notes and everything round the edge of the page.
+     Body text stays in an ordinary face, because it is the part people read. */
+  --hand: Kalam, "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  /* A box drawn by hand: no two corners the same. */
+  --wonky: 14px 5px 12px 6px / 6px 12px 5px 14px;
+  /* The page: squares over paper. One value, so the door can be the same page. */
+  --paper:
+    linear-gradient(var(--grid-2) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--grid-2) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #17171b; --ground: #1f1f24; --surface: #24242a;
-    --ink: #ecebe6; --muted: #b4b3b9; --faint: #8e8d94; --rule: #3a3a42;
-    --accent: #f0913c; --ink-hover: #cfcdc6; --surface-hover: #2f2f36;
-    --shadow: rgba(0, 0, 0, 0.35);
+    --bg: #162031; --ground: #1b2740; --surface: #202d47;
+    --ink: #e9edf6; --muted: #bcc5da; --faint: #8f9ab5; --rule: #35445f;
+    --accent: #ff8571; --ink-hover: #cfd6e6; --surface-hover: #2a3955;
+    --shadow: rgba(0, 0, 0, 0.42);
+    --grid: #1e2a41; --grid-2: #27375a; --hl: #7b6510;
+    --tape: rgba(255, 222, 120, 0.5); --tape-2: rgba(150, 214, 180, 0.5);
+    --on-accent: #162031; --tab-mix: 26%;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #17171b; --ground: #1f1f24; --surface: #24242a;
-  --ink: #ecebe6; --muted: #b4b3b9; --faint: #8e8d94; --rule: #3a3a42;
-  --accent: #f0913c; --ink-hover: #cfcdc6; --surface-hover: #2f2f36;
-  --shadow: rgba(0, 0, 0, 0.35);
+  --bg: #162031; --ground: #1b2740; --surface: #202d47;
+  --ink: #e9edf6; --muted: #bcc5da; --faint: #8f9ab5; --rule: #35445f;
+  --accent: #ff8571; --ink-hover: #cfd6e6; --surface-hover: #2a3955;
+  --shadow: rgba(0, 0, 0, 0.42);
+  --grid: #1e2a41; --grid-2: #27375a; --hl: #7b6510;
+  --tape: rgba(255, 222, 120, 0.5); --tape-2: rgba(150, 214, 180, 0.5);
+    --on-accent: #162031; --tab-mix: 26%;
 }
 
 /* `overflow-anchor: none`: the camera sets the scroll position every frame, and
    the browser's scroll anchoring would otherwise "correct" it whenever a lazy
    thumbnail decodes above the fold. */
-html { background: var(--bg); overflow-anchor: none; }
+html { background: var(--paper); overflow-anchor: none; }
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -55,14 +90,16 @@ body {
 }
 a { color: inherit; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The pen's filter lives in a zero-size SVG; see index.html. */
+.pen { position: absolute; }
 
 /* The first thing Tab reaches. The level is played with the arrow keys, so
    for someone on a keyboard or a screen reader the useful skip is past the
    game altogether, to the plain page with the same content. */
 .skip-link {
   position: fixed; top: 0.75rem; left: 0.75rem; z-index: 200;
-  padding: 0.55rem 1rem; border-radius: 6px;
-  background: var(--ink); color: var(--surface);
+  padding: 0.55rem 1rem; border-radius: var(--wonky);
+  background: var(--ink); color: var(--bg);
   font-size: 0.9rem; font-weight: 600; text-decoration: none;
   transform: translateY(calc(-100% - 1rem));
 }
@@ -81,19 +118,28 @@ html.has-door .door {
   position: fixed; inset: 0; z-index: 18;
   overflow-y: auto; overscroll-behavior: contain;
   padding: 7.5rem var(--gutter) 3rem;
-  background: var(--bg);
+  background: var(--paper);
   transition: opacity 0.3s ease;
 }
 html.has-door .door.is-leaving { opacity: 0; pointer-events: none; }
 html.has-door .controls__btn--exit { display: none; }
 
-.door__inner { width: min(46rem, 100%); }
+.door__inner { width: min(47rem, 100%); }
+/* The name stands on a drawn ledge, as it does at the top of the level. */
 .door__name {
-  margin: 0; font-size: clamp(2.2rem, 6.5vw, 4rem); font-weight: 700;
-  line-height: 1; letter-spacing: -0.02em;
+  position: relative; width: fit-content; margin: 0; padding-top: 1.3rem;
+  font-family: var(--hand); font-size: clamp(2.6rem, 9vw, 5rem); font-weight: 700;
+  line-height: 1.05;
 }
-.door__role { margin: 0.8rem 0 0; color: var(--muted); font-size: clamp(0.95rem, 2vw, 1.1rem); }
-.door__lede { margin: 2.25rem 0 1.1rem; font-size: 1.05rem; }
+.door__name::before {
+  content: ""; position: absolute; left: -2px; right: -2px; top: -5px; height: 22px; pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 5px / 100% var(--ledge) no-repeat,
+    repeating-linear-gradient(-58deg, color-mix(in srgb, var(--ink) 50%, transparent) 0 1.4px, transparent 1.4px 7px) 0 8px / 100% 8px no-repeat;
+  filter: url(#pen);
+}
+.door__role { margin: 0.4rem 0 0; color: var(--faint); font-size: clamp(0.95rem, 2vw, 1.1rem); }
+.door__lede { width: fit-content; margin: 2rem 0 0.9rem; font-family: var(--hand); font-size: 1.45rem; color: var(--accent); rotate: -1.2deg; }
 
 .door__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 @media (max-width: 620px) {
@@ -103,33 +149,28 @@ html.has-door .controls__btn--exit { display: none; }
   html.has-door .door { padding-top: 5rem; }
 }
 
-/* Each choice wears the level's ledge along its top. */
+/* Each choice is a box drawn by hand; the one that plays is highlighted. */
 .door__card {
   appearance: none; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer;
-  position: relative; display: flex; flex-direction: column; gap: 0.5rem;
-  margin: 0; padding: 1.4rem 1.3rem 1.2rem;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  position: relative; display: flex; flex-direction: column; gap: 0.25rem;
+  margin: 0; padding: 0.9rem 1.2rem;
+  background: var(--surface); border: 2px solid var(--ink);
+  border-radius: 20px 12px 18px 10px / 10px 18px 12px 20px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.door__card::before {
-  content: ""; position: absolute; left: -1px; right: -1px; top: -1px;
-  height: var(--ledge); border-radius: 10px 10px 0 0;
-  background: var(--ink);
-}
-.door__card--play::before { background: var(--accent); }
-.door__card:hover, .door__card:focus-visible {
-  border-color: var(--ink); box-shadow: 0 8px 22px var(--shadow); transform: translateY(-2px);
-}
-.door__title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 1.2rem; font-weight: 700; }
+.door__card--play { background: color-mix(in srgb, var(--hl) 36%, var(--surface)); }
+.door__card:hover, .door__card:focus-visible { box-shadow: 4px 5px 0 var(--shadow); transform: translate(-1px, -2px); }
+.door__tag { font-family: var(--hand); font-size: 1.05rem; line-height: 1.2; color: var(--accent); }
+.door__title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--hand); font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
 .door__arrow { color: var(--faint); transition: color 0.15s ease, transform 0.15s ease; }
 .door__card:hover .door__arrow, .door__card:focus-visible .door__arrow { color: var(--accent); transform: translateX(3px); }
 .door__desc { color: var(--muted); font-size: 0.93rem; line-height: 1.55; }
-.door__meta { margin-top: auto; padding-top: 0.4rem; color: var(--faint); font-size: 0.8rem; display: flex; justify-content: space-between; gap: 1rem; }
+.door__meta { margin-top: auto; padding-top: 0.3rem; font-family: var(--hand); color: var(--faint); font-size: 1rem; display: flex; justify-content: space-between; gap: 1rem; }
 
 /* Picked: the Interactive card is the loading bar (src/ui/doorLoad.js sets
-   --progress from 0 to 1). A tint fills it from the left, with a solid bar
-   along the bottom edge; the text stays above both. */
+   --progress from 0 to 1). The highlighter fills it from the left, with a red
+   pencil line along the bottom edge; the text stays above both. */
 .door__card--play > :not(.door__fill) { position: relative; }
 .door__fill {
   position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
@@ -141,18 +182,18 @@ html.has-door .controls__btn--exit { display: none; }
 }
 .door__fill::before {
   top: 0; bottom: 0;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  background-image: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--accent) 22%, transparent) 50%, transparent 65%);
+  background: var(--hl);
+  background-image: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--surface) 45%, transparent) 50%, transparent 65%);
   background-size: 200% 100%;
   animation: door-shimmer 1.4s linear infinite;
 }
 .door__fill::after { bottom: 0; height: 5px; background: var(--accent); }
 @keyframes door-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.door__card--play.is-loading { cursor: progress; border-color: var(--accent); }
+.door__card--play.is-loading { cursor: progress; }
 .door__card--play.is-loading .door__fill { opacity: 1; }
 .door__card--play.is-loading:hover { transform: none; box-shadow: none; }
 .door__card--play.is-loading .door__arrow { display: none; }
-.door__card--play.is-loading .door__status { color: var(--ink); font-weight: 600; }
+.door__card--play.is-loading .door__status { color: var(--ink); font-weight: 700; }
 .door__percent { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
 /* While it loads, the other choice steps back but stays a way out. */
 .door.is-loading .door__card:not(.door__card--play) { opacity: 0.55; }
@@ -173,8 +214,8 @@ html.is-playing { overflow: hidden; overscroll-behavior: none; touch-action: man
 kbd {
   display: inline-grid; place-items: center;
   min-width: 1.35rem; height: 1.35rem; padding: 0 0.25rem;
-  border: 1px solid currentColor; border-radius: 4px;
-  font: inherit; font-size: 0.68rem; font-weight: 600; line-height: 1;
+  border: 1.5px solid currentColor; border-radius: 6px 3px 7px 4px;
+  font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1;
 }
 
 /* ====================================================================== */
@@ -207,13 +248,44 @@ kbd {
    the project panel above it can still be swiped. */
 html.is-playing .level { touch-action: none; }
 
-/* The ledge: a plain line exactly as wide as the platform the physics measured. */
+/* The notebook's margin, down the left of the page. */
+.level::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) - 1.6rem); width: 2px;
+  background: color-mix(in srgb, var(--accent) 32%, transparent); pointer-events: none;
+}
+@media (max-width: 700px) { .level::before { display: none; } }
+
+/* The ledge: ground, the way a level sketch draws it. An inked line exactly
+   as wide as the platform the physics measured, its top edge on the
+   platform's, with hatching underneath. Both are backgrounds of one box that
+   starts 5px above the line, so the pen's filter (index.html) has room to
+   wobble it; the box itself changes no layout. */
 [data-platform] { position: relative; }
 [data-platform]::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0;
-  height: var(--ledge); border-radius: 2px;
-  background: var(--ink);
+  content: ""; position: absolute; z-index: 1; left: -2px; right: -2px; top: -5px; height: 22px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 5px / 100% var(--ledge) no-repeat,
+    repeating-linear-gradient(-58deg, color-mix(in srgb, var(--ink) 50%, transparent) 0 1.4px, transparent 1.4px 7px) 0 8px / 100% 8px no-repeat;
+  filter: url(#pen);
   pointer-events: none;
+}
+
+/* The red pencil: the level's own rules, written where they apply. Only for
+   someone playing, on a screen wide enough to have a margin to write in. */
+.lv-note { display: none; }
+@media (min-width: 1000px) {
+  html.is-playing .lv-note {
+    display: block; position: absolute; z-index: 2; pointer-events: none;
+    font-family: var(--hand); font-size: 1.1rem; font-weight: 400; line-height: 1.2; letter-spacing: 0;
+    color: var(--accent); white-space: nowrap;
+  }
+  .lv-note--spawn { left: calc(100% + 1.2rem); top: 0.6rem; rotate: -3deg; }
+  .lv-note--climb { left: calc(100% + 1.6rem); top: 1.3rem; rotate: 1.5deg; }
+  /* A dotted arc from this photo to the next one, half a row down. */
+  html.is-playing .lv-note--hop {
+    left: 58%; top: -66px; width: 92%; height: 150px; padding-left: 34%; text-align: left;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150' preserveAspectRatio='none'%3E%3Cpath d='M6 62Q95-10 186 132' fill='none' stroke='%23d5412c' stroke-width='2.5' stroke-linecap='round' stroke-dasharray='1 8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M176 118l10 15 5-18' fill='none' stroke='%23d5412c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
 }
 
 /* Section gaps are small on purpose: the step from a section's heading back up
@@ -223,20 +295,20 @@ html.is-playing .level { touch-action: none; }
 
 /* A line of text that is a platform: the ledge, then the words under it. As
    wide as its text, so every line has an edge to walk off. */
-.lv-line { width: fit-content; max-width: 100%; margin: 0; padding-top: 0.55rem; }
+.lv-line { width: fit-content; max-width: 100%; margin: 0; padding-top: 1.2rem; }
 .lv-meta { display: block; color: var(--faint); font-size: 0.85rem; font-weight: 400; }
 
 /* ---------- About ---------- */
 .lv-name {
-  width: fit-content; margin: 0; padding-top: 0.6rem;
-  font-size: clamp(2.2rem, 6.5vw, 4rem); line-height: 1; letter-spacing: -0.02em;
+  width: fit-content; margin: 0; padding-top: 1.25rem;
+  font-family: var(--hand); font-size: clamp(2.4rem, 7vw, 3.9rem); font-weight: 700; line-height: 1.05;
 }
-.lv-role { margin-top: 1.1rem; color: var(--muted); font-size: clamp(0.95rem, 2vw, 1.1rem); }
+.lv-role { margin-top: 0.7rem; color: var(--faint); font-size: clamp(0.95rem, 2vw, 1.1rem); }
 
 .lv-summary {
   display: flex; flex-direction: column; align-items: flex-start; gap: 1.75rem;
-  max-width: 36rem; margin-top: 2.5rem;
-  font-size: 1rem; line-height: 1.6;
+  max-width: 36rem; margin-top: 2rem;
+  font-size: 1rem; line-height: 1.55;
 }
 
 
@@ -251,10 +323,13 @@ html.is-playing .level { touch-action: none; }
    that shelf — while leaving room at its end to fall past. */
 .lv-heading {
   width: fit-content; min-width: min(60%, 22rem);
-  margin: 0; padding-top: 0.55rem;
-  font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2;
+  margin: 0; padding-top: 1.15rem;
+  font-family: var(--hand); font-size: clamp(1.6rem, 3.6vw, 2.1rem); font-weight: 700; line-height: 1.15;
 }
-.lv-heading small { display: block; margin-top: 0.1rem; font-size: 0.85rem; font-weight: 400; color: var(--faint); }
+/* Its number in red pencil, and the word run over with the highlighter. */
+.lv-heading__n { font-size: 0.55em; color: var(--accent); }
+.lv-heading__text { padding: 0 0.15em; margin-left: -0.15em; background: linear-gradient(transparent 58%, var(--hl) 58% 94%, transparent 0); }
+.lv-heading small { display: block; font-size: 1.05rem; font-weight: 400; line-height: 1.2; color: var(--faint); }
 
 /* ---------- Project shelves ---------- */
 /* The staircase. Every other column sits half a row lower than its
@@ -270,7 +345,8 @@ html.is-playing .level { touch-action: none; }
    each count reaches, a thumbnail is ~140px tall, and that plus a section gap
    is the tallest step on the page. */
 .lv-shelf {
-  --row-gap: 2rem;
+  /* Room under each photo for its caption, above the next row's ledge. */
+  --row-gap: 2.6rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--row-gap) 2rem;
@@ -285,24 +361,67 @@ html.is-playing .level { touch-action: none; }
   .lv-thumb:nth-child(3n + 2) { margin-top: calc(100% * 9 / 32 + var(--row-gap) / 2); }
 }
 @media (max-width: 559px) {
-  .lv-shelf { --row-gap: 1.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--row-gap) 1rem; }
+  .lv-shelf { --row-gap: 2.4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--row-gap) 1rem; }
   .lv-thumb:nth-child(3n + 2) { margin-top: 0; }
   .lv-thumb:nth-child(2n) { margin-top: calc(100% * 9 / 32 + var(--row-gap) / 2); }
 }
 
+/* A screenshot, taped to the page. The white border is inside the box
+   (border-box, with the 16:9 on the box), so the photo is exactly as tall as
+   the bare thumbnail was and the jumps between them have not changed. */
 .lv-thumb {
   appearance: none; font: inherit; color: inherit;
   display: block; width: 100%; aspect-ratio: 16 / 9;
-  margin: 0; padding: 0; border: 0; border-radius: 6px;
+  margin: 0; padding: 0; border: 5px solid var(--photo); border-radius: 0;
   background: var(--rule);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 3px 5px 10px var(--shadow);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* The ledge is drawn on the photo's top edge: out past its border. */
+.lv-thumb::before { left: -7px; right: -7px; top: -10px; }
 /* Fixed shape before the image arrives, so a lazy thumbnail decoding cannot
    move a platform out from under the robot. */
-.lv-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.lv-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lv-thumb img { transition: filter 0.15s ease; }
 .lv-thumb:hover img { filter: brightness(1.08); }
+
+/* Tape across one corner, the other corner on every second photo. */
+.lv-thumb__tape {
+  position: absolute; z-index: 2; left: -22px; top: 6px; width: 58px; height: 18px;
+  background: var(--tape); rotate: -38deg; pointer-events: none;
+}
+.lv-thumb:nth-child(2n) .lv-thumb__tape { left: auto; right: -22px; rotate: 36deg; background: var(--tape-2); }
+/* Where the gutter is narrow the tape is shorter, so it never reaches past the
+   edge of the screen and gives the page a sideways scroll. */
+@media (max-width: 700px) {
+  .lv-thumb__tape { left: -12px; top: 4px; width: 44px; height: 15px; }
+  .lv-thumb:nth-child(2n) .lv-thumb__tape { right: -12px; }
+}
+/* Found (the project has been opened; see src/game/found.js): the tape comes
+   off and a red map pin goes through the same corner, lit from the upper left,
+   with the shadow it throws on the photo. */
+.lv-thumb__pin { display: none; }
+.lv-thumb.is-found .lv-thumb__tape { display: none; }
+.lv-thumb.is-found .lv-thumb__pin {
+  display: block; position: absolute; z-index: 2; left: -9px; top: -8px; width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffb3a6 0 9%, #ee5a44 24%, #d5412c 55%, #a52a1a 100%);
+  box-shadow: 4px 6px 4px rgba(30, 43, 72, 0.4), inset -2px -3px 3px rgba(90, 15, 5, 0.35);
+  pointer-events: none;
+  animation: pin-in 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.lv-thumb.is-found:nth-child(2n) .lv-thumb__pin { left: auto; right: -9px; }
+@keyframes pin-in { from { opacity: 0; transform: translateY(-14px) scale(1.5); } }
+
+/* Its number and title, written underneath. Outside the box, in the gap
+   below, so it is not part of the platform. */
+.lv-thumb__cap {
+  position: absolute; left: -3px; top: calc(100% + 0.75rem); max-width: calc(100% + 6px);
+  font-family: var(--hand); font-size: 1.02rem; line-height: 1; text-align: left; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.lv-thumb__cap b { margin-right: 0.35rem; font-weight: 400; color: var(--faint); }
+.lv-thumb.is-found .lv-thumb__cap::after { content: " \2713"; font-weight: 700; color: var(--accent); }
 
 /* Loading: a thumbnail shimmers until its image has decoded, then fades in.
    Only once src/ui/loading.js has marked the images that were already loaded,
@@ -315,12 +434,13 @@ html.is-playing .level { touch-action: none; }
 }
 .fades-images .lv-thumb img { opacity: 0; transition: opacity 0.35s ease, filter 0.15s ease; }
 .fades-images .lv-thumb img.is-loaded { opacity: 1; }
-.lv-thumb:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* The one doing the talking. An outline, so it cannot move the layout. */
-.lv-thumb.is-target { outline: 3px solid var(--accent); outline-offset: 3px; }
+.lv-thumb:focus-visible { outline: 2.5px dashed var(--accent); outline-offset: 5px; }
+/* The one doing the talking: ringed in red pencil. An outline, so it cannot
+   move the layout. */
+.lv-thumb.is-target { outline: 2.5px dashed var(--accent); outline-offset: 5px; }
 .lv-thumb__empty {
-  display: grid; place-items: center; height: 100%; border-radius: 6px;
-  color: var(--faint); font-size: 0.8rem;
+  display: grid; place-items: center; height: 100%;
+  font-family: var(--hand); color: var(--faint); font-size: 1rem;
 }
 
 /* ---------- Experience and education ---------- */
@@ -339,12 +459,17 @@ html.is-playing .level { touch-action: none; }
 /* One column: two would put a group's label out of jumping range of the
    heading above the other one. */
 .lv-skills { display: flex; flex-direction: column; gap: 2.25rem; margin-top: 1.75rem; }
-.lv-skill-label { width: fit-content; margin: 0; padding-top: 0.55rem; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+.lv-skill-label { width: fit-content; margin: 0; padding-top: 1.1rem; font-family: var(--hand); font-size: 1.2rem; line-height: 1.2; font-weight: 700; }
 .lv-tags { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.6rem 1.75rem; }
 .lv-tag {
   padding: 0.55rem 0.8rem 0.4rem;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--wonky);
   font-size: 0.88rem;
+}
+/* A chip is too small to hatch: its ledge is the inked line alone. */
+.lv-tag::before {
+  left: 7px; right: 5px;
+  background: linear-gradient(var(--ink), var(--ink)) 0 5px / 100% var(--ledge) no-repeat;
 }
 
 /* ---------- Testimonials ---------- */
@@ -373,15 +498,15 @@ html.is-playing .level { touch-action: none; }
 .social { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 0.4rem 0 1rem; padding: 0; list-style: none; }
 .social__link {
   display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%;
-  background: var(--surface); border: 1px solid var(--rule); color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--ink); color: var(--ink);
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 .social__link .icon { width: 1.05rem; height: 1.05rem; }
 .social__link:hover, .social__link:focus-visible {
-  background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-2px);
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent); transform: translateY(-2px);
 }
-.lv-ground__name { color: var(--ink); font-weight: 700; font-size: 1.05rem; }
-.copyright { margin: 1.1rem 0 0 !important; padding-top: 0.9rem; border-top: 1px solid var(--rule); color: var(--faint); font-size: 0.8rem; }
+.lv-ground__name { color: var(--ink); font-family: var(--hand); font-weight: 700; font-size: 1.5rem; line-height: 1.2; }
+.copyright { margin: 1.1rem 0 0 !important; padding-top: 0.9rem; border-top: 1.5px dashed var(--faint); color: var(--faint); font-size: 0.8rem; }
 
 /* ---------- The ground ---------- */
 /* Out through the gutter to the level's full width: the level's own box is
@@ -393,6 +518,9 @@ html.is-playing .level { touch-action: none; }
   padding: 1.75rem var(--gutter) 3rem;
   background: var(--ground);
 }
+/* The floor already reaches both walls: its ledge must not reach past them,
+   or the page gains a sideways scroll. */
+.lv-ground::before { left: 0; right: 0; }
 .lv-ground__info a:not(.social__link):hover { color: var(--accent); }
 .lv-ground__info { max-width: 26rem; margin: 0 auto; text-align: center; color: var(--muted); font-size: 0.9rem; }
 .lv-ground__info p { margin: 0 0 0.45rem; }
@@ -414,7 +542,7 @@ html.is-playing .level { touch-action: none; }
 .portal:hover, .portal:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
 .portal__label {
   position: absolute; left: 50%; bottom: calc(100% + 0.4rem); transform: translateX(-50%);
-  white-space: nowrap; font-size: 0.78rem; color: var(--muted);
+  white-space: nowrap; font-family: var(--hand); font-size: 1rem; color: var(--accent);
 }
 html:not(.is-playing) .portal { display: none; }
 
@@ -471,10 +599,10 @@ html:not(.is-playing) .avatar { display: none; }
   position: absolute; z-index: 6;
   width: min(17rem, calc(100% - 2 * var(--gutter)));
   translate: 0 -100%;
-  padding: 0.7rem 0.95rem 1rem;
+  padding: 0.6rem 0.95rem 0.95rem;
   background: var(--surface); color: var(--ink);
-  border: 1px solid var(--rule); border-radius: 20px;
-  box-shadow: 0 8px 22px var(--shadow), 0 1px 3px var(--shadow);
+  border: 2px solid var(--ink); border-radius: 20px 14px 22px 12px / 14px 22px 12px 20px;
+  box-shadow: 3px 5px 0 var(--shadow);
   /* Pops out of the tail, where the robot's head is. */
   transform-origin: var(--tail, 50%) calc(100% + 12px);
   animation: bubble-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25);
@@ -482,15 +610,15 @@ html:not(.is-playing) .avatar { display: none; }
 .bubble[hidden], .bubble [hidden] { display: none; }
 @keyframes bubble-in { from { opacity: 0; transform: translateY(8px) scale(0.85); } to { opacity: 1; transform: none; } }
 
-/* A curved chat tail: filled with the bubble's colour, outlined on its two
-   outer edges only, and overlapping the border by a pixel so the outline runs
-   into it unbroken. */
+/* A curved tail: filled with the bubble's colour, inked on its two outer edges
+   only, and laid over the border so the outline runs into it unbroken. */
 .bubble__tail {
-  position: absolute; bottom: -11px; left: calc(var(--tail, 50%) - 11px);
+  /* `left` counts from inside the 2px border; --tail from outside it. */
+  position: absolute; bottom: -12px; left: calc(var(--tail, 50%) - 13px);
   width: 22px; height: 12px; overflow: visible;
 }
 .bubble__tail-fill { fill: var(--surface); }
-.bubble__tail-line { fill: none; stroke: var(--rule); stroke-width: 1; }
+.bubble__tail-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 
 /* Typing: the bubble shrinks to three bouncing dots. */
 .bubble__typing { display: none; gap: 5px; padding: 0.3rem 0.15rem 0.15rem; }
@@ -510,31 +638,31 @@ html:not(.is-playing) .avatar { display: none; }
 .bubble__message { animation: message-in 0.18s ease-out; }
 @keyframes message-in { from { opacity: 0; } to { opacity: 1; } }
 
-.bubble__eyebrow { margin: 0; font-size: 0.72rem; font-weight: 600; color: var(--faint); }
-.bubble__title { margin: 0.1rem 0 0; font-size: 1rem; font-weight: 700; line-height: 1.25; }
+.bubble__eyebrow { margin: 0; font-size: 0.74rem; font-weight: 600; color: var(--accent); }
+.bubble__title { margin: 0; font-family: var(--hand); font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
 .bubble__detail {
-  margin: 0.3rem 0 0; font-size: 0.84rem; line-height: 1.45; color: var(--muted);
+  margin: 0.15rem 0 0; font-size: 0.84rem; line-height: 1.45; color: var(--muted);
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
-/* A quick reply, the way a chat offers one. */
+/* A quick reply, the way a chat offers one: run over with the highlighter. */
 .bubble__open {
   appearance: none; font: inherit; cursor: pointer;
   display: flex; width: 100%; justify-content: center; align-items: center; gap: 0.45rem;
-  margin-top: 0.65rem; padding: 0.45rem 0.85rem;
-  background: var(--ink); color: var(--surface);
-  border: 0; border-radius: 999px;
-  font-size: 0.85rem; font-weight: 600;
+  margin-top: 0.6rem; padding: 0.4rem 0.85rem;
+  background: var(--hl); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: var(--wonky);
+  font-size: 0.88rem; font-weight: 700;
   -webkit-tap-highlight-color: transparent;
 }
-.bubble__open:hover { background: var(--ink-hover); }
+.bubble__open:hover { filter: brightness(1.06); }
 
-/* The Open button is the loading bar: standing still fills it with the
-   accent from the left, and full, the project opens. */
+/* The Open button is the loading bar: standing still fills it from the left
+   with a second, warmer pass of the pen, and full, the project opens. */
 .bubble__open { position: relative; overflow: hidden; isolation: isolate; }
 .bubble__open > :not(.bubble__dwell) { position: relative; }
 .bubble__dwell {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 55%, var(--hl));
   transform-origin: left center; transform: scaleX(var(--dwell, 0));
 }
 .bubble.is-portal .bubble__dwell { display: none; }
@@ -545,108 +673,96 @@ html:not(.is-playing) .avatar { display: none; }
 .hud {
   position: fixed; inset: 0; z-index: 15;
   pointer-events: none;
-  padding: 1.5rem;
-  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: 4rem 1.5rem 0;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
 }
 html:not(.is-playing) .hud { display: none; }
-.hud__room { align-self: flex-start; font-size: 0.85rem; color: var(--muted); }
+/* The section's name is on the tabs now; this stays for a screen reader. */
+.hud__room { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The legend: the controls, along the bottom edge of the sheet. It fades once
+   the visitor has moved (Hud.js adds is-hidden). */
 .hud__hint {
-  padding: 0.3rem 0.7rem; border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  font-size: 0.82rem; color: var(--muted); text-align: center;
+  align-self: stretch; margin: 0 -1.5rem;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 1.3rem;
+  padding: 0.45rem 1rem;
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  border-top: 1.5px dashed var(--faint);
+  font-family: var(--hand); font-size: 1.05rem; line-height: 1.3; color: var(--muted);
   transition: opacity 0.6s ease;
 }
 .hud__hint.is-hidden { opacity: 0; }
+.hud__legend { color: var(--accent); }
+.hud__key { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.hud__key kbd { background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; }
 
 /* ====================================================================== */
 /* Rail                                                                    */
 /* ====================================================================== */
-/* The sections down the right side: a dot each on a track, filled in accent as
-   far down the page as the robot has got. Rail.js sets --progress and marks the
-   current dot. Only the dots take the pointer, so the labels' width never
-   blocks a click on the level underneath; hovering the dots shows every label,
-   and a change of section shows the new one for a moment. Under the door, so it
-   waits its turn. */
+/* The sections, as index tabs stuck to the right edge of the sheet: a number
+   each, a colour each, and the name on the one the robot is in (Rail.js marks
+   it). Pointing at the tabs pulls every name out; a change of section shows
+   the new one for a moment on a screen with no pointer. Only the tabs take
+   the pointer, so nothing around them blocks a click on the level underneath.
+   Under the door, so it waits its turn.
+
+   classic.html shares this markup but draws it its own way (a track and
+   dots); those pieces are not shown here. */
 .rail {
-  /* The row per section, the dot column that takes the clicks, the dot, and the
-     track. Everything below is sized from these four. */
-  --rail-row: 3.1rem; --rail-col: 2.6rem; --rail-dot: 14px; --rail-line: 4px;
-  /* Centred, but never so high that it reaches under the corner controls. */
+  --rail-row: 2.5rem;
+  /* Centred, but never so high that it reaches under the bar along the top. */
   position: fixed; z-index: 16; translate: 0 -50%; pointer-events: none;
-  top: max(50%, calc(14rem + var(--rail-count) * var(--rail-row) / 2));
-  right: max(0.9rem, env(safe-area-inset-right));
+  top: max(50%, calc(4.5rem + var(--rail-count) * var(--rail-row) / 2));
+  right: 0;
 }
-.rail__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.rail__list li { animation: rail-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.15s + var(--i) * 55ms); }
+.rail__track, .rail__dot { display: none; }
+.rail__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rail__list li { --tab: #e9e6da; animation: rail-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.15s + var(--i) * 55ms); }
+.rail__list li:nth-child(7n + 1) { --tab: #ffd9a8; }
+.rail__list li:nth-child(7n + 2) { --tab: #ffe45c; }
+.rail__list li:nth-child(7n + 3) { --tab: #c6ead0; }
+.rail__list li:nth-child(7n + 4) { --tab: #c5defa; }
+.rail__list li:nth-child(7n + 5) { --tab: #e2d0fb; }
+.rail__list li:nth-child(7n + 6) { --tab: #ffcfcf; }
 @keyframes rail-in { from { opacity: 0; translate: 1.2rem 0; } }
 
 .rail__item {
-  display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;
-  height: var(--rail-row);
-  color: var(--muted); font-size: 1rem; text-decoration: none;
-}
-.rail__item.is-active { color: var(--ink); font-weight: 600; }
-.rail__item:focus-visible { outline: none; }
-
-.rail__dot {
-  flex: none; display: grid; place-items: center;
-  width: var(--rail-col); height: 100%;
+  display: flex; align-items: center; gap: 0.45rem;
+  height: calc(var(--rail-row) - 3px); padding: 0 0.55rem 0 0.6rem;
+  background: color-mix(in srgb, var(--tab) var(--tab-mix), var(--surface)); color: var(--ink);
+  border: 1.5px solid var(--ink); border-right: 0; border-radius: 9px 0 0 7px;
+  font-family: var(--hand); font-size: 1.05rem; line-height: 1; text-decoration: none; white-space: nowrap;
   pointer-events: auto; cursor: pointer;
+  transition: padding 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.rail__dot::before {
-  content: ""; width: var(--rail-dot); height: var(--rail-dot); border-radius: 50%;
-  background: var(--bg); border: 2.5px solid var(--faint);
-  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-.rail__item:hover .rail__dot::before { border-color: var(--ink); transform: scale(1.3); }
-.rail__item:focus-visible .rail__dot::before { outline: 2px solid var(--accent); outline-offset: 4px; }
-.rail__item.is-active .rail__dot::before {
-  background: var(--accent); border-color: var(--accent); transform: scale(1.5);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
-}
+.rail__n { color: var(--muted); font-size: 0.9rem; }
+.rail__item.is-active { padding-right: 1rem; font-weight: 700; box-shadow: -3px 3px 0 var(--shadow); }
+.rail__item.is-active .rail__n { color: var(--accent); }
+.rail__item:hover { padding-right: 1rem; }
+.rail__item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.rail__label {
-  padding: 0.25rem 0.8rem; border-radius: 999px; white-space: nowrap;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  opacity: 0; translate: 0.6rem 0; pointer-events: none;
-  transition: opacity 0.2s ease, translate 0.2s ease;
-}
+/* The name: folded away unless it is wanted. */
+.rail__label { display: none; }
 .rail:hover .rail__label,
 .rail:focus-within .rail__label,
-.rail.is-announcing .is-active .rail__label { opacity: 1; translate: 0 0; }
-.rail:hover .rail__label, .rail:focus-within .rail__label { pointer-events: auto; cursor: pointer; }
-
-/* From the middle of the first dot to the middle of the last. */
-.rail__track {
-  position: absolute;
-  top: calc(var(--rail-row) / 2); bottom: calc(var(--rail-row) / 2);
-  right: calc(var(--rail-col) / 2 - var(--rail-line) / 2);
-  width: var(--rail-line); border-radius: var(--rail-line); background: var(--rule); overflow: hidden;
-}
-.rail__fill {
-  position: absolute; inset: 0; background: var(--accent);
-  transform-origin: top; transform: scaleY(var(--progress, 0));
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+.rail.is-announcing .is-active .rail__label { display: inline; }
+@media (min-width: 1180px) {
+  .rail .is-active .rail__label { display: inline; }
 }
 
 /* Without the game the level is an ordinary page, and the rail's anchors glide. */
 html:not(.is-playing) { scroll-behavior: smooth; }
 
-/* Rows close up where the height runs short, so the rail stays clear of the
-   corner controls above it. */
-@media (max-height: 780px) { .rail { --rail-row: 2.6rem; } }
-@media (max-height: 640px) { .rail { --rail-row: 2.15rem; --rail-dot: 12px; } }
+/* Rows close up where the height runs short, so the tabs stay clear of the
+   bar above them. */
+@media (max-height: 640px) { .rail { --rail-row: 2.1rem; } }
 
-/* A phone has no margin beside the level, so the rail sits over the ends of its
-   lines: tucked in tighter, on a backing of its own. */
+/* A phone has no margin beside the level, so the tabs sit over the ends of its
+   lines: smaller, and only the number until one is wanted. */
 @media (max-width: 560px) {
-  .rail { --rail-col: 2.2rem; --rail-dot: 12px; --rail-line: 3px; top: 50%; right: max(0.25rem, env(safe-area-inset-right)); }
-  .rail::before {
-    content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: var(--rail-col);
-    border-radius: 999px; background: color-mix(in srgb, var(--bg) 85%, transparent);
-  }
-  .rail__item { font-size: 0.95rem; }
+  .rail { --rail-row: 2.15rem; top: 50%; }
+  .rail__item { padding: 0 0.35rem 0 0.45rem; font-size: 0.95rem; }
+  .rail__item.is-active, .rail__item:hover { padding-right: 0.6rem; }
 }
 
 /* A phone turned sideways has no height to spare beside the corner controls. */
@@ -661,7 +777,7 @@ html:not(.is-playing) { scroll-behavior: smooth; }
   position: fixed; inset: 0; z-index: 100;
   display: grid; place-items: center; padding: 1.5rem;
   /* Plyr, in the page's colours. */
-  --plyr-color-main: var(--accent);
+  --plyr-color-main: #d5412c;
   --plyr-video-background: #111114;
   --plyr-font-family: inherit;
 }
@@ -669,7 +785,7 @@ html:not(.is-playing) { scroll-behavior: smooth; }
 
 .modal__backdrop {
   position: absolute; inset: 0;
-  background: rgba(31, 31, 36, 0.5);
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
   animation: fade-in 0.2s ease-out;
 }
 
@@ -688,9 +804,10 @@ html:not(.is-playing) { scroll-behavior: smooth; }
   width: min(860px, 100%);
   max-height: min(92vh, 820px);
   overflow: hidden;
+  /* An index card, laid on the sheet. */
   background: var(--surface); color: var(--ink);
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(31, 31, 36, 0.25);
+  border: 2px solid var(--ink); border-radius: 16px 9px 14px 10px / 10px 14px 9px 16px;
+  box-shadow: 6px 8px 0 var(--shadow), 0 24px 50px var(--shadow);
   animation: panel-in 0.2s ease-out;
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -732,27 +849,42 @@ html:not(.is-playing) { scroll-behavior: smooth; }
   scrollbar-gutter: stable;
   padding: 1.4rem 1.75rem 1.75rem;
 }
-.modal__eyebrow { margin: 0 0 0.3rem; font-size: 0.82rem; color: var(--faint); }
-.modal__title { margin: 0 0 0.6rem; font-size: 1.6rem; line-height: 1.2; }
-.modal__role { margin: 0 0 0.75rem; padding-left: 0.8rem; border-left: 3px solid var(--accent); font-size: 0.98rem; }
-.modal__blurb { margin: 0 0 1.1rem; color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
-
-.modal__tech { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
-.modal__tech li { padding: 0.2rem 0.6rem; border: 1px solid var(--rule); border-radius: 999px; font-size: 0.78rem; color: var(--muted); }
-
-.modal__links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.modal__links a {
-  padding: 0.5rem 1rem;
-  background: var(--ink); color: var(--surface);
-  border-radius: 6px;
-  font-size: 0.88rem; font-weight: 600; text-decoration: none;
+.modal__eyebrow { margin: 0; font-family: var(--hand); font-size: 1.05rem; line-height: 1.3; color: var(--accent); }
+/* The card's top line is ruled in red, as an index card's is. */
+.modal__title {
+  margin: 0 0 0.9rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--accent);
+  font-family: var(--hand); font-size: 2rem; font-weight: 700; line-height: 1.15;
 }
-.modal__links a:hover, .modal__links a:focus-visible { background: var(--ink-hover); }
+/* Each field has its name in red pencil above it. */
+.modal__label { display: block; margin: 0 0 0.15rem; font-family: var(--hand); font-size: 1rem; font-weight: 400; line-height: 1.25; color: var(--accent); }
+.modal__role { margin: 0 0 0.9rem; font-size: 0.98rem; line-height: 1.55; }
+.modal__blurb { margin: 0 0 1rem; color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+
+/* The numbers: each one written large, with what it counts and where it was
+   read underneath. */
+.modal__stats { display: flex; flex-wrap: wrap; gap: 0.6rem 1.75rem; margin: 0 0 0.3rem; padding: 0; list-style: none; }
+.modal__stats li { display: flex; flex-direction: column; }
+.modal__stat-value { width: fit-content; padding: 0 0.2em; margin-left: -0.2em; font-family: var(--hand); font-size: 1.9rem; font-weight: 700; line-height: 1.15; background: linear-gradient(transparent 55%, var(--hl) 55% 92%, transparent 0); }
+.modal__stat-label { font-size: 0.82rem; color: var(--muted); }
+.modal__asof { margin: 0 0 1rem; font-size: 0.76rem; color: var(--faint); }
+
+.modal__tech { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.15rem; padding: 0; list-style: none; }
+.modal__tech li { padding: 0.15rem 0.6rem; border: 1.5px solid var(--ink); border-radius: var(--wonky); font-size: 0.78rem; color: var(--ink); }
+
+.modal__links { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 1rem; border-top: 1.5px dashed var(--faint); }
+.modal__links a {
+  padding: 0.45rem 1rem;
+  background: var(--hl); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: var(--wonky);
+  font-size: 0.88rem; font-weight: 700; text-decoration: none;
+}
+.modal__links a:hover, .modal__links a:focus-visible { filter: brightness(1.06); box-shadow: 2px 3px 0 var(--shadow); }
 
 @media (max-width: 620px) {
   .modal { padding: 0.75rem; }
   .modal__body { padding: 1.2rem; }
-  .modal__title { font-size: 1.3rem; }
+  .modal__title { font-size: 1.6rem; }
+  .modal__stat-value { font-size: 1.6rem; }
   /* At phone width Plyr lays every control out in one row and the seek bar is
      squeezed to a stub. The volume slider goes (mute stays, and a phone has
      volume keys) and so does picture-in-picture. */
@@ -768,27 +900,52 @@ html:not(.is-playing) { scroll-behavior: smooth; }
   position: fixed; z-index: 12; margin: 0; pointer-events: none;
   left: max(1.5rem, env(safe-area-inset-left));
   bottom: max(1.5rem, env(safe-area-inset-bottom));
-  font-size: 0.78rem; color: var(--faint);
+  font-family: var(--hand); font-size: 1rem; color: var(--faint); rotate: -2deg;
 }
+/* A desktop has the legend along the bottom; the label rides above it. */
+html.is-playing:not(.has-touch-controls) .wip { bottom: 3.4rem; }
 
 /* ---------- Corner controls ---------- */
+/* A strip along the top of the sheet: the tally of projects found on the
+   left, the tools on the right. */
 .controls {
-  position: fixed; top: 1.5rem; right: 1.5rem; z-index: 20;
-  display: flex; gap: 0.5rem; flex-direction: column; align-items: flex-end;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem 0.5rem;
+  padding: max(0.45rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.45rem max(1rem, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  border-bottom: 1.5px dashed var(--faint);
 }
 .controls__btn {
   appearance: none; background: var(--surface); color: var(--ink);
-  border: 1.5px solid var(--ink); border-radius: 999px;
-  padding: 0.5rem 1.1rem;
-  font: inherit; font-size: 0.95rem;
+  border: 1.5px solid var(--ink); border-radius: var(--wonky);
+  padding: 0.32rem 0.9rem;
+  font: inherit; font-size: 0.9rem; line-height: 1.4;
   text-decoration: none; cursor: pointer;
 }
 .controls__btn:hover, .controls__btn:focus-visible { background: var(--surface-hover); }
 
+/* Projects found: tally marks, in fives, the fifth struck through in red. */
+.found {
+  display: flex; align-items: center; gap: 0.55rem; margin: 0 auto 0 0;
+  font-family: var(--hand); font-size: 1.1rem; line-height: 1; color: var(--ink); white-space: nowrap;
+}
+.found[hidden] { display: none; }
+.found__label { color: var(--faint); }
+.found__tally { display: inline-flex; align-items: center; gap: 0.55rem; }
+.found__tally:empty { display: none; }
+.found__group { position: relative; display: inline-flex; gap: 4px; height: 1.1rem; }
+.found__group i { width: 2px; height: 100%; border-radius: 1px; background: var(--ink); rotate: 5deg; }
+.found__group i:nth-child(2n) { rotate: -4deg; }
+.found__group.is-full::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: calc(50% - 1px); height: 2px;
+  border-radius: 1px; background: var(--accent); rotate: -26deg;
+}
+.found__count { color: var(--accent); font-weight: 700; }
+
 /* The theme toggle: a round icon button, so a phone's row of corner controls
    still fits on one line. Hidden until theme.js has wired it, since it does
    nothing without JavaScript. */
-.controls__btn--icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; }
+.controls__btn--icon { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; padding: 0; border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
 .controls__btn--icon[hidden] { display: none; }
 .theme-toggle svg { width: 1.15rem; height: 1.15rem; }
 .theme-toggle[data-current="dark"] .theme-toggle__moon,
@@ -798,21 +955,19 @@ html:not(.is-playing) { scroll-behavior: smooth; }
 html:not(.is-playing) #mute { display: none; }
 
 /* The way out, filled so it is the one a recruiter in a hurry finds. */
-.controls__btn--exit { background: var(--ink); color: var(--surface); font-weight: 600; }
+.controls__btn--exit { background: var(--ink); color: var(--bg); font-weight: 600; }
 .controls__btn--exit:hover, .controls__btn--exit:focus-visible { background: var(--ink-hover); }
 
-@media (max-height: 560px) {
-  .controls { gap: 0.35rem; }
-  .controls__btn { padding: 0.35rem 0.85rem; font-size: 0.85rem; }
-  .controls__btn--icon { width: 2.1rem; height: 2.1rem; padding: 0; }
-}
-
-/* A phone held upright: a row across the top, and the HUD drops below it. */
+/* A phone held upright: the strip wraps to two rows, and the tally keeps to
+   its count. */
 @media (max-width: 560px) {
-  .controls { left: 1rem; right: 1rem; top: max(0.75rem, env(safe-area-inset-top)); flex-direction: row; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem; }
-  .controls__btn { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
-  .controls__btn--icon { width: 2.05rem; height: 2.05rem; padding: 0; }
-  .hud { padding-top: calc(max(0.75rem, env(safe-area-inset-top)) + 2.7rem); }
+  .controls { padding-left: 0.75rem; padding-right: 0.75rem; gap: 0.35rem 0.4rem; }
+  .controls__btn { padding: 0.28rem 0.7rem; font-size: 0.8rem; }
+  .controls__btn--icon { width: 1.95rem; height: 1.95rem; padding: 0; }
+  .found { font-size: 1rem; }
+  .found__label, .found__tally { display: none; }
+  .found__count::before { content: "found "; color: var(--faint); font-weight: 400; }
+  .hud { padding-top: calc(max(0.45rem, env(safe-area-inset-top)) + 5rem); }
 }
 
 .noscript {
@@ -837,7 +992,7 @@ html:not(.is-playing) #mute { display: none; }
 .touch__base {
   position: absolute; left: 38%; top: 70%; width: 112px; height: 112px;
   transform: translate(-50%, -50%);
-  border-radius: 50%; background: color-mix(in srgb, var(--surface) 60%, transparent); border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 50%; background: color-mix(in srgb, var(--surface) 55%, transparent); border: 2px dashed color-mix(in srgb, var(--ink) 60%, transparent);
   opacity: 0.7; transition: opacity 0.18s ease;
 }
 .touch__base.is-active { opacity: 1; }
@@ -860,20 +1015,20 @@ html:not(.is-playing) #mute { display: none; }
   pointer-events: none;
 }
 .touch__btn {
-  pointer-events: auto; touch-action: none; appearance: none; font: inherit; font-weight: 600;
-  color: var(--ink); background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1.5px solid var(--ink);
-  border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  pointer-events: auto; touch-action: none; appearance: none; font: inherit; font-family: var(--hand); font-weight: 700;
+  color: var(--ink); background: color-mix(in srgb, var(--surface) 88%, transparent); border: 2px solid var(--ink);
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; display: grid; place-items: center; cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .touch__btn:active { transform: scale(0.94); }
 
 /* Jump is the button a platformer is played with, so it is the big one, and it
    sits outermost where the thumb rests. */
-.touch__btn--jump { width: 92px; height: 92px; font-size: 0.9rem; order: 2; }
-.touch__btn--open { width: 68px; height: 68px; font-size: 0.78rem; opacity: 0.45; order: 1; }
+.touch__btn--jump { width: 92px; height: 92px; font-size: 1.25rem; order: 2; background: color-mix(in srgb, var(--hl) 90%, transparent); box-shadow: 3px 4px 0 var(--shadow); }
+.touch__btn--open { width: 68px; height: 68px; font-size: 1.05rem; opacity: 0.45; order: 1; }
 /* Lit only while standing on something that talks — the same signal as the
    bubble, so it is never a dead control. */
-.touch__btn--open.is-live { opacity: 1; background: var(--ink); color: var(--surface); }
+.touch__btn--open.is-live { opacity: 1; background: var(--ink); color: var(--bg); }
 /* The same fill as the bubble's Open button, as a ring round this one. */
 .touch__btn--open.is-live {
   background:
@@ -884,9 +1039,9 @@ html:not(.is-playing) #mute { display: none; }
 
 /* Touch: the hint text is keyboard-specific. */
 @media (pointer: coarse) {
-  .hud__hint { font-size: 0; }
+  .hud__hint > * { display: none; }
   /* One line: two lines of instructions sat exactly where the robot drops in. */
-  .hud__hint::after { content: "Stick to run \00b7 pull down to drop \00b7 hold Jump to go higher"; font-size: 0.78rem; }
+  .hud__hint::after { content: "stick to run  \00b7  pull down to drop  \00b7  hold Jump to go higher"; font-size: 0.82rem; white-space: nowrap; }
 }
 
 /* With an Open button on screen, the keycap in the bubble is telling a phone
@@ -896,7 +1051,10 @@ html:not(.is-playing) #mute { display: none; }
 /* The hint lives at the bottom on a desktop; on touch that is where both
    thumbs are. */
 .has-touch-controls .hud { justify-content: flex-start; }
-.has-touch-controls .hud__hint { margin-top: 0.75rem; }
+.has-touch-controls .hud__hint {
+  align-self: center; margin: 0.6rem 0 0; padding: 0.2rem 0.7rem;
+  border: 0; border-radius: var(--wonky);
+}
 /* And a drag across the page on a phone is never a text selection. */
 .has-touch-controls .level { -webkit-user-select: none; user-select: none; }
 
@@ -913,14 +1071,13 @@ html:not(.is-playing) #mute { display: none; }
 .chat-cta { position: relative; display: flex; }
 .controls__btn--chat {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent); border-color: var(--ink); color: var(--on-accent); font-weight: 600;
 }
-.controls__btn--chat:hover, .controls__btn--chat:focus-visible { background: color-mix(in srgb, var(--accent) 85%, #000); }
-.controls__btn--chat[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); box-shadow: none; }
+.controls__btn--chat:hover, .controls__btn--chat:focus-visible { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.controls__btn--chat[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .controls__btn--chat kbd { font-size: 0.62rem; min-width: 1.2rem; height: 1.2rem; }
 .chat-cta__dot {
-  width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #fff;
+  width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--on-accent);
   animation: cta-pulse 2.2s ease-in-out infinite;
 }
 .controls__btn--chat[aria-expanded="true"] .chat-cta__dot { display: none; }
@@ -931,14 +1088,9 @@ html:not(.is-playing) #mute { display: none; }
 html:not(.is-playing) .chat-cta { display: none; }
 html.is-chatting .chat-nudge { display: none; }
 
-/* The callout sits to the left of the button, tail pointing at it. */
-.chat-cta .chat-nudge { right: calc(100% + 0.9rem); top: 50%; translate: 0 -50%; transform-origin: right center; }
-.chat-cta .chat-nudge::after { right: -8px; top: 50%; translate: 0 -50%; rotate: -45deg; }
-/* A phone: the controls are a row across the top, so it hangs below. */
-@media (max-width: 560px) {
-  .chat-cta .chat-nudge { right: 0; top: calc(100% + 0.8rem); translate: none; transform-origin: top right; width: min(17rem, calc(100vw - 2rem)); }
-  .chat-cta .chat-nudge::after { right: 1.4rem; top: -8px; translate: none; rotate: -135deg; }
-}
+/* The callout hangs below the button, tail pointing up at it. */
+.chat-cta .chat-nudge { right: 0; top: calc(100% + 0.9rem); transform-origin: top right; width: min(17rem, calc(100vw - 2rem)); }
+.chat-cta .chat-nudge::after { right: 1.4rem; top: -8px; rotate: -135deg; }
 .has-touch-controls .controls__btn--chat kbd, .has-touch-controls .chat-dock kbd { display: none; }
 
 .chat-bubble { z-index: 7; width: min(22rem, calc(100% - 2 * var(--gutter))); padding-bottom: 0.8rem; }
@@ -962,8 +1114,8 @@ html.is-chatting .chat-nudge { display: none; }
   bottom: max(1rem, env(safe-area-inset-bottom));
   width: min(38rem, calc(100% - 2rem));
   padding: 0.7rem 0.7rem 0.55rem;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
-  box-shadow: 0 10px 30px var(--shadow), 0 1px 3px var(--shadow);
+  background: var(--surface); border: 2px solid var(--ink); border-radius: 22px 14px 20px 12px / 14px 20px 12px 22px;
+  box-shadow: 4px 6px 0 var(--shadow);
   animation: dock-in 0.2s ease-out;
 }
 @keyframes dock-in { from { opacity: 0; translate: -50% 12px; } }

@@ -13,7 +13,7 @@
 //
 // Pure module, no DOM: Node (the smoke test) and the Worker both import it.
 
-import { OWNER, WINGS, projects } from '../data/projects.js'
+import { OWNER, WINGS, projects, formatAsOf } from '../data/projects.js'
 import { summary, experience, education, skills, aboutMe } from '../data/profile.js'
 import { testimonials } from '../data/testimonials.js'
 
@@ -28,6 +28,10 @@ function projectLines(p) {
   ]
   // Context in his own account: team, challenges, results. Not a credit.
   if (p.notes) lines.push(`Background: ${p.notes}`)
+  if (p.stats?.length) {
+    lines.push(`Figures from the store page and developer dashboard${p.statsAsOf ? ` (as of ${formatAsOf(p.statsAsOf)})` : ''}: ` +
+      p.stats.map((s) => `${s.value} ${s.label}`).join('; '))
+  }
   // No tech stack: it is the product's, not his part in it, and given it the
   // model credited him with PlayFab on Sinai Heroes, where his role line does
   // not mention it. His skills list says what he works with.

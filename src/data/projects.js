@@ -10,7 +10,7 @@
 // deploy time (src/chat/context.js). Push without the second step and the site
 // shows the new content while the robot still answers from the old.
 //
-// STATUS OF THE `role` FIELD — all 14 filled; the first 13 on 2026-08-30,
+// STATUS OF THE `role` FIELD — the original 14 filled; the first 13 on 2026-08-30,
 // Football is Life on 2026-09-04.
 // Written from Youssef's own answers in a project-by-project interview, NOT
 // inferred from the CV. `cvHint` is kept as provenance: where a hint pointed at
@@ -26,6 +26,16 @@
 // `notes` (optional, 2026-09-24): context from his own answers — team size,
 // what was hard, how it did. Shown on the plain page and given to the chatbot,
 // but it is NOT a claim of what he built; `role` stays the only one.
+//
+// `stats` (optional, 2026-12-23): figures for a released game, each
+// `{ value, label }`, with `statsAsOf` the day they were read. Ratings and
+// download counts are off the public store or portal page; plays, playtime and
+// the share of visitors who start playing are off his CrazyGames developer
+// dashboard (all time, data through 2026-12-21), which the public page does
+// not show. Nothing estimated, nothing from memory. Revenue is on the
+// dashboard too and is deliberately NOT published. Shown in the project panel, on the plain
+// page and given to the chatbot. They go stale, so re-read the pages and move
+// the date when updating; `formatAsOf` below is how the date is displayed.
 //
 // `videoSource` = the file ID the footage was originally pulled from.
 // `video` is a path under public/, self-hosted: 68MB total after re-encoding,
@@ -57,6 +67,14 @@ export const OWNER = {
   linkedin: 'https://www.linkedin.com/in/youssef-mohamed-759380204/',
   github: 'https://github.com/Youssefsayed88',
   itch: 'https://mr34.itch.io/',
+}
+
+// '2026-12-23' -> '23 Dec 2026'. Pure, and no Date: a date-only string parsed
+// as a Date shifts a day in timezones behind UTC.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+export function formatAsOf(iso) {
+  const [y, m, d] = String(iso ?? '').split('-').map(Number)
+  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : ''
 }
 
 // The share card, and the one place its size is written down.
@@ -92,8 +110,17 @@ export const projects = [
     wing: 'games',
     title: 'Football is Life',
     blurb: 'First-person striker game: swipe to set aim, power and curl on free kicks, penalties and one-on-ones through a nineteen-match league season.',
-    role: 'Built the entire game end to end — the swipe shooting model, the career mode and its stat progression — and launched it fully, solo, on CrazyGames.',
-    notes: 'Designed the swipe shooting with Score! Hero in mind. Fully launched on CrazyGames: over 200k players, an 8.9 rating from 7k ratings, and 3k+ active players daily.',
+    // Extended 2026-12-23 from the Published Games section of his CV.
+    role: 'Designed, built and shipped the entire game: a one-swipe shooting system where a single gesture sets aim, power and curl, a 20-club league career with a 50-striker Golden Boot race and stats that grow from on-pitch play, and the CrazyGames SDK ads.',
+    // Was "basic launch reached 20k plays and an 8.7 rating; the full launch is
+    // still to come" until 2026-12-23, by when the full launch had happened.
+    notes: 'Designed the swipe shooting with Score! Hero in mind. Passed its Basic Launch on CrazyGames and went to Full Launch in October 2026.',
+    stats: [
+      { value: '1.15M', label: 'plays on CrazyGames' },
+      { value: '8.8 / 10', label: 'player rating, from 22K votes' },
+      { value: '8 min 46 s', label: 'average playtime' },
+    ],
+    statsAsOf: '2026-12-23',
     // No cvHint: this postdates the CV, and the attribution came from Youssef
     // directly rather than being matched to a bullet on it.
     cvHint: null,
@@ -104,7 +131,105 @@ export const projects = [
     // so there is no source file id to record.
     videoSource: null,
     links: [{ label: 'Play on CrazyGames', url: 'https://www.crazygames.com/game/football-is-life' }],
-    tech: ['Unity', 'C#', 'WebGL'],
+    tech: ['Unity 6', 'C#', 'WebGL', 'CrazyGames SDK'],
+  },
+  {
+    id: 'i-am-the-manager',
+    wing: 'games',
+    title: 'I Am The Manager',
+    blurb: "Football management sim: pick the eleven, set the tactics, buy, sell and train players, and watch every match live in 3D from the touchline.",
+    // His CV of December 2026 lists it under "Self-published on CrazyGames as
+    // Joe's workshop". That is as far as his own words go for this game: the CV
+    // says "designed, built and shipped" of Football is Life only.
+    role: "Self-published on CrazyGames as Joe's workshop.",
+    notes: 'Released on CrazyGames in December 2026 and in Full Launch.',
+    stats: [
+      { value: '40K+', label: 'plays on CrazyGames' },
+      { value: '9.1 / 10', label: 'player rating on CrazyGames' },
+      { value: '14 min', label: 'average playtime' },
+    ],
+    statsAsOf: '2026-12-23',
+    cvHint: null,
+    company: null,
+    image: 'images/i-am-the-manager.webp',
+    // CrazyGames' own landscape preview of the game, re-encoded to 720p.
+    video: 'videos/i-am-the-manager.mp4',
+    videoSource: null,
+    links: [{ label: 'Play on CrazyGames', url: 'https://www.crazygames.com/game/i-am-the-manager' }],
+    tech: ['HTML5'],
+  },
+  {
+    id: 'my-football-hero',
+    wing: 'games',
+    title: 'My Football Hero',
+    blurb: "Football career played in its deciding moments: draw a line from the ball to pass, shoot or curl it, and climb from a small club to the national team.",
+    // His CV of December 2026 lists it under "Self-published on CrazyGames as
+    // Joe's workshop". That is as far as his own words go for this game: the CV
+    // says "designed, built and shipped" of Football is Life only.
+    role: "Self-published on CrazyGames as Joe's workshop.",
+    notes: 'In Basic Launch on CrazyGames since 3 December 2026, and approved for Full Launch.',
+    stats: [
+      { value: '13.9K', label: 'plays on CrazyGames' },
+      { value: '8.4 / 10', label: 'player rating on CrazyGames' },
+      { value: '64%', label: 'of visitors start playing' },
+    ],
+    statsAsOf: '2026-12-23',
+    cvHint: null,
+    company: null,
+    image: 'images/my-football-hero.webp',
+    // CrazyGames' own landscape preview of the game, re-encoded to 720p.
+    video: 'videos/my-football-hero.mp4',
+    videoSource: null,
+    links: [{ label: 'Play on CrazyGames', url: 'https://www.crazygames.com/game/my-football-hero' }],
+    tech: [],
+  },
+  {
+    id: 'table-tennis-champions',
+    wing: 'games',
+    title: 'Table Tennis Champions',
+    blurb: "First-person table tennis: time the hit, aim and spin it with a drag, and learn each opponent's shot on the way from a park table to the world tour.",
+    // His CV of December 2026 lists it under "Self-published on CrazyGames as
+    // Joe's workshop". That is as far as his own words go for this game: the CV
+    // says "designed, built and shipped" of Football is Life only.
+    role: "Self-published on CrazyGames as Joe's workshop.",
+    notes: 'In Basic Launch on CrazyGames since 18 December 2026.',
+    stats: [
+      { value: '2.4K', label: 'plays in its first four days' },
+      { value: '8.3 / 10', label: 'player rating on CrazyGames' },
+    ],
+    statsAsOf: '2026-12-23',
+    cvHint: null,
+    company: null,
+    image: 'images/table-tennis-champions.webp',
+    // CrazyGames' own landscape preview of the game, re-encoded to 720p.
+    video: 'videos/table-tennis-champions.mp4',
+    videoSource: null,
+    links: [{ label: 'Play on CrazyGames', url: 'https://www.crazygames.com/game/table-tennis-champions' }],
+    tech: [],
+  },
+  {
+    id: 'shapefront',
+    wing: 'games',
+    title: 'ShapeFront',
+    blurb: "Medieval battle strategy: paint spearmen, archers, cavalry and mortars onto the field, then watch thousands of individually simulated soldiers fight it out.",
+    // His CV of December 2026 lists it under "Self-published on CrazyGames as
+    // Joe's workshop". That is as far as his own words go for this game: the CV
+    // says "designed, built and shipped" of Football is Life only.
+    role: "Self-published on CrazyGames as Joe's workshop.",
+    notes: 'In Basic Launch on CrazyGames since 1 December 2026, and approved for Full Launch.',
+    stats: [
+      { value: '8.8 / 10', label: 'early player rating on CrazyGames' },
+      { value: '9 min 46 s', label: 'average playtime' },
+    ],
+    statsAsOf: '2026-12-23',
+    cvHint: null,
+    company: null,
+    image: 'images/shapefront.webp',
+    // CrazyGames' own landscape preview of the game, re-encoded to 720p.
+    video: 'videos/shapefront.mp4',
+    videoSource: null,
+    links: [{ label: 'Play on CrazyGames', url: 'https://www.crazygames.com/game/shapefront' }],
+    tech: [],
   },
   {
     id: 'lu-run',
@@ -125,9 +250,14 @@ export const projects = [
     id: 'sinai-heroes',
     wing: 'games',
     title: 'Sinai Heroes',
-    blurb: 'First-person shooter with 50k+ downloads, casting the player as an Egyptian army hero in historical Sinai operations.',
+    blurb: 'First-person shooter with 100K+ downloads, casting the player as an Egyptian army hero in historical Sinai operations.',
     role: 'Built the team deathmatch mode and the mission 3 artillery barrage system, fixed the tank combat in mission 4, and drove much of the profiling and optimisation.',
     notes: 'Built in a team of one to three developers.',
+    stats: [
+      { value: '100K+', label: 'downloads on Google Play' },
+      { value: '4.2 / 5', label: 'from 818 Google Play reviews' },
+    ],
+    statsAsOf: '2026-12-23',
     cvHint: 'Listed under your own Technical Projects. Genesis Creations era — SDK integration, PlayFab matchmaking, Profiler/logcat debugging.',
     company: 'Genesis Creations',
     image: 'images/sinai-heroes.webp',

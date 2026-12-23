@@ -18,14 +18,14 @@ const FLY = 3.2
 const ARRIVED = 40
 
 // Screen kept clear below the feet while the camera holds a bubble in view: the
-// touch controls on a phone, a margin elsewhere.
+// touch controls on a phone, the legend along the bottom elsewhere.
 const RESERVE_TOUCH = 190
-const RESERVE = 28
+const RESERVE = 60
 
-// And above the bubble: the corner controls and section label on a phone, a
-// margin elsewhere.
+// And above the bubble: the strip of controls along the top, which wraps to
+// two rows and has the hint under it on a phone.
 const RESERVE_TOP_TOUCH = 120
-const RESERVE_TOP = 24
+const RESERVE_TOP = 68
 
 export default class Camera {
   constructor(level) {

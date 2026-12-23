@@ -15,7 +15,8 @@ import { audit, canReach, CLIMB_HEIGHT, REACH_MARGIN } from './src/game/reach.js
 import { levelMarkup, sentences, railMarkup, SECTIONS } from './src/level/markup.js'
 import { railProgress } from './src/ui/Rail.js'
 import { placeBubble, BUBBLE_GAP } from './src/game/bubble.js'
-import { projects } from './src/data/projects.js'
+import Found, { restore, tallyGroups } from './src/game/found.js'
+import { projects, formatAsOf } from './src/data/projects.js'
 import { skills, experience, summary } from './src/data/profile.js'
 import { testimonials } from './src/data/testimonials.js'
 
@@ -278,6 +279,26 @@ function run(body, platforms, { fps = 60, seconds = 1, intent = () => ({}) } = {
       && end.index === 3 && end.progress === 1,
     `${ids.length} links (${labels.join(', ')})` + (missing.length ? `, no element for: ${missing.join(', ')}` : '') +
     `; progress at the top ${start.progress}, halfway through the second section ${between.progress.toFixed(2)}, at the foot ${end.progress}`)
+}
+
+// 13. Projects found: a project counts once, a stale id from an older build of
+//     the site is dropped, the tally is in fives, and every published figure
+//     says when it was read.
+{
+  const known = projects.map((p) => p.id)
+  const kept = restore(JSON.stringify([known[0], 'gone', known[1], known[0]]), new Set(known))
+  const found = new Found(known)
+  const first = found.add(known[2])
+  const again = found.add(known[2])
+  const unknown = found.add('gone')
+  const groups = [0, 3, 5, 12].map((n) => tallyGroups(n).join('+') || '-')
+  const undated = projects.filter((p) => p.stats?.length && !formatAsOf(p.statsAsOf)).map((p) => p.id)
+  const withStats = projects.filter((p) => p.stats?.length)
+  check('a project is found once, stale ids are dropped, the tally is in fives, and every published figure is dated',
+    kept.size === 2 && restore('not json', new Set(known)).size === 0 && first === true && again === false && unknown === false && found.count === 1 && found.total === known.length
+      && groups.join(' ') === '- 3 5 5+5+2' && undated.length === 0 && formatAsOf('2026-12-23') === '23 Dec 2026',
+    `restored ${kept.size} of 4 stored ids; add: ${first}, again ${again}, unknown ${unknown}; tallies ${groups.join(' | ')}; ` +
+    `${withStats.length} projects with figures` + (undated.length ? `, undated: ${undated.join(', ')}` : ', all dated'))
 }
 
 const failed = results.filter((r) => !r.pass)

@@ -85,7 +85,7 @@ function testimonialsSection() {
   if (!testimonials.length) return ''
   return `
     <section class="lv-section lv-testimonials" id="testimonials" data-section="Testimonials">
-      <h2 class="lv-heading" data-platform="heading-testimonials">Testimonials</h2>
+      ${heading('testimonials', 'heading-testimonials', 'Testimonials')}
       <div class="lv-quotes">${testimonials.map((t, i) => `
         <figure class="lv-quote">
           <blockquote class="lv-quote__text">${sentences(t.quote).map((s, j) => `
@@ -102,7 +102,15 @@ function testimonialsSection() {
 // a speech bubble when the robot lands on it. The title and role are still in
 // the markup, visually hidden, so a screen reader and a crawler get what the eye
 // gets from the picture.
-function thumbnail(p) {
+//
+// What the eye gets as well: the photo is taped to the page, with its number
+// and title written under it. The tape comes off and a map pin goes in once the
+// project has been opened (src/game/found.js adds `is-found`). The caption,
+// tape and pin are all positioned outside the flow, so none of them changes the
+// box the robot stands on.
+const two = (n) => String(n).padStart(2, '0')
+
+function thumbnail(p, i, note = '') {
   const media = p.image
     ? `<img src="${esc(p.image)}" alt="" width="480" height="270" loading="lazy" decoding="async">`
     : '<span class="lv-thumb__empty">Capture pending</span>'
@@ -110,17 +118,36 @@ function thumbnail(p) {
   return `
         <button class="lv-thumb" type="button" data-platform="project-${esc(p.id)}" data-project="${esc(p.id)}">
           ${media}
+          <span class="lv-thumb__tape" aria-hidden="true"></span>
+          <span class="lv-thumb__pin" aria-hidden="true"></span>
+          <span class="lv-thumb__cap" aria-hidden="true"><b>${two(i + 1)}</b>${esc(p.title)}</span>${note}
           <span class="sr-only">${esc(p.title)}${p.role ? `. ${esc(p.role)}` : ''}</span>
         </button>`
+}
+
+// The red pencil: the level's own rules, written where they apply. Decoration
+// for someone playing on a wide screen, so hidden from assistive technology and
+// shown only then (see .lv-note in style.css).
+const note = (kind, text) => `<span class="lv-note lv-note--${kind}" aria-hidden="true">${text}</span>`
+
+// A section heading: its number in the page's order, then the word,
+// highlighted.
+function heading(id, platform, label, small = '') {
+  const n = SECTIONS.findIndex((s) => s.id === id) + 1
+  return `<h2 class="lv-heading" data-platform="${esc(platform)}"><span class="lv-heading__n" aria-hidden="true">${two(n)}</span> <span class="lv-heading__text">${esc(label)}</span>${small}</h2>`
 }
 
 function wing(w) {
   const list = byWing(w.id)
   if (!list.length) return ''
+  // The first shelf carries the note about how a shelf is climbed: from its
+  // third photo, the hop down to the fourth.
+  const first = WINGS.find((x) => byWing(x.id).length)?.id === w.id
+  const hop = (i) => (first && i === 2 && list.length > 3 ? note('hop', 'half a row down = one hop') : '')
   return `
     <section class="lv-section lv-wing" id="${esc(w.id)}" data-section="${esc(w.label)}">
-      <h2 class="lv-heading" data-platform="wing-${esc(w.id)}">${esc(w.label)}<small>${list.length} project${list.length === 1 ? '' : 's'}</small></h2>
-      <div class="lv-shelf">${list.map(thumbnail).join('')}
+      ${heading(w.id, `wing-${w.id}`, w.label, `<small>${list.length} project${list.length === 1 ? '' : 's'}</small>`)}
+      <div class="lv-shelf">${list.map((p, i) => thumbnail(p, i, hop(i))).join('')}
       </div>
     </section>`
 }
@@ -137,15 +164,18 @@ export const SECTIONS = [
   ...(testimonials.length ? [{ id: 'testimonials', label: 'Testimonials' }] : []),
 ]
 
-// The rail: a dot per section on a track, with a fill that runs down it as the
-// page goes by. Script on either page (src/ui/Rail.js, and its inline copy in
-// build-classic.mjs) moves the fill and marks the current section; on the level
-// a click teleports the robot, on the plain page it scrolls there.
+// The rail. The markup serves both pages. On the plain page it is a dot per
+// section on a track, with a fill that runs down it as the page goes by; on the
+// level the same list is drawn as index tabs down the edge of the page, each
+// with its number, and the track and dots are not shown. Script on either page
+// (src/ui/Rail.js, and its inline copy in build-classic.mjs) moves the fill and
+// marks the current section; on the level a click teleports the robot, on the
+// plain page it scrolls there.
 export function railMarkup(sections = SECTIONS) {
   return `<nav class="rail" id="rail" aria-label="Sections" style="--rail-count:${sections.length}">
     <span class="rail__track" aria-hidden="true"><span class="rail__fill"></span></span>
     <ol class="rail__list">${sections.map((s, i) => `
-      <li style="--i:${i}"><a class="rail__item" href="#${esc(s.id)}" data-section-id="${esc(s.id)}"><span class="rail__label">${esc(s.label)}</span><span class="rail__dot" aria-hidden="true"></span></a></li>`).join('')}
+      <li style="--i:${i}"><a class="rail__item" href="#${esc(s.id)}" data-section-id="${esc(s.id)}"><span class="rail__n" aria-hidden="true">${two(i + 1)}</span><span class="rail__label">${esc(s.label)}</span><span class="rail__dot" aria-hidden="true"></span></a></li>`).join('')}
     </ol>
   </nav>`
 }
@@ -167,11 +197,13 @@ export function doorMarkup() {
       <div class="door__choices">
         <button class="door__card door__card--play" id="door-play" type="button">
           <span class="door__fill" aria-hidden="true"></span>
+          <span class="door__tag">Play</span>
           <span class="door__title">${esc(ROUTE_NAMES.showroom)}<span class="door__arrow" aria-hidden="true">&rarr;</span></span>
           <span class="door__desc">Play through it as a platformer. A robot jumps down the page, and tells you about each project it lands on.</span>
           <span class="door__meta"><span class="door__status" aria-live="polite">Keyboard, touch or gamepad &middot; a few seconds to load</span><span class="door__percent" aria-hidden="true"></span></span>
         </button>
         <a class="door__card" href="./classic.html" ${trackAttrs('choose-portfolio', { route: 'basic' })}>
+          <span class="door__tag">Read</span>
           <span class="door__title">${esc(ROUTE_NAMES.basic)}<span class="door__arrow" aria-hidden="true">&rarr;</span></span>
           <span class="door__desc">Every project on one readable page, with the experience, skills and CV alongside.</span>
           <span class="door__meta">Loads instantly &middot; works anywhere &middot; prints</span>
@@ -205,28 +237,28 @@ export function levelMarkup() {
   // stands in until the robot loads is exactly the size of the thing that moves.
   return `<main class="level" id="level" style="--player-h:${PLAYER_HEIGHT}px">
     <section class="lv-section lv-intro" id="about" data-section="About">
-      <h1 class="lv-name" data-platform="hero" data-spawn>${esc(OWNER.name)}</h1>
+      <h1 class="lv-name" data-platform="hero" data-spawn>${esc(OWNER.name)}${note('spawn', '&larr; the robot drops in here')}</h1>
       <p class="lv-line lv-role" data-platform="role">${esc(OWNER.title)} &middot; ${esc(OWNER.location)}</p>
-      <div class="lv-summary">${sentences(summary).map((s, i) => `
-        <p class="lv-line" data-platform="summary-${i}">${esc(s)}</p>`).join('')}
+      <div class="lv-summary">${sentences(summary).map((s, i, all) => `
+        <p class="lv-line" data-platform="summary-${i}">${esc(s)}${i === all.length - 1 ? note('climb', 'every line is a ledge. you can always climb back up &uarr;') : ''}</p>`).join('')}
       </div>
     </section>
 ${WINGS.map(wing).join('')}
 
     <section class="lv-section" id="experience" data-section="Experience">
-      <h2 class="lv-heading" data-platform="heading-experience">Experience</h2>
+      ${heading('experience', 'heading-experience', 'Experience')}
       <div class="lv-jobs">${jobs}
       </div>
     </section>
 
     <section class="lv-section" id="education" data-section="Education">
-      <h2 class="lv-heading" data-platform="heading-education">Education</h2>
+      ${heading('education', 'heading-education', 'Education')}
       <ul class="lv-list">${schooling}
       </ul>
     </section>
 
     <section class="lv-section" id="skills" data-section="Skills">
-      <h2 class="lv-heading" data-platform="heading-skills">Skills</h2>
+      ${heading('skills', 'heading-skills', 'Skills')}
       <div class="lv-skills">${skillGroups}
       </div>
     </section>

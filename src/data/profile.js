@@ -1,5 +1,7 @@
 // CV content for classic.html, the level and the chatbot. Transcribed from
-// YoussefMohamed_MidLevelUnityDev_CV.pdf — nothing here is inferred.
+// his CV of December 2026 (public/YoussefMohamed_Unity_Engineer.pdf, which is
+// the file the CV link downloads): the summary, the experience bullets, the
+// education lines and the skills are its wording. Nothing here is inferred.
 //
 // AFTER EDITING THIS FILE, redeploy the chatbot as well as the site:
 //
@@ -10,25 +12,37 @@
 // deploy time (src/chat/context.js). Push without the second step and the site
 // shows the new content while the robot still answers from the old.
 //
-// NOTE: the CV filename says "MidLevel" but its body lists Senior Unity
-// Developer at Appsinnovate from Dec 2025. The role titles below follow the
-// CV body. OWNER.title in projects.js is the headline shown at the top.
+// The level stands the robot on this text: the summary is one platform per
+// sentence (split where a full stop is followed by a capital), and every
+// bullet is one. After a change, `npm run verify` re-audits the jumps.
 
 export const summary =
-  'Unity Developer with 3+ years of experience in multiplayer systems and VR development. ' +
-  'Proven track record of optimizing performance and delivering scalable prototypes, with a ' +
-  'solid foundation in computer science and data science.'
+  'Senior Unity Developer with 3+ years of professional experience shipping multiplayer games, ' +
+  'VR/AR applications and WebGL titles from prototype to live release. ' +
+  'Builds networked systems with Mirror, Photon and PlayFab, and tunes runtime performance ' +
+  'across mobile, browser and VR. ' +
+  'As an independent developer, has self-published browser games with 1.2M+ combined plays, ' +
+  'led by Football is Life (1.15M+ plays, 8.8/10 from 22K+ player ratings). ' +
+  'Backed by a B.Sc. in Computers & AI and hands-on machine learning experience.'
 
 export const experience = [
   {
+    company: 'Thaka International',
+    location: 'Cairo, Egypt',
+    roles: [{ title: 'Senior Unity Developer', period: 'Oct 2026 – Present' }],
+    points: [
+      'Developed and shipped ZERO1 Launcher V3 (01 Skills) in Unity, taking it through to public launch.',
+    ],
+  },
+  {
     company: 'Appsinnovate',
     location: 'Cairo, Egypt',
-    roles: [{ title: 'Senior Unity Developer', period: 'Dec 2025 – Present' }],
+    roles: [{ title: 'Senior Unity Developer', period: 'Dec 2025 – Oct 2026' }],
     points: [
-      'Developed AR experiences using AR Foundation and WebAR.',
-      'Developed learning experiences and mini games for the e-content team.',
-      'Maintained published WebGL projects.',
-      'Added features to and optimized multiplayer games.',
+      'Shipped new features and performance work on live multiplayer titles, improving synchronization stability and cutting load and frame-time overhead.',
+      'Kept published WebGL projects healthy after launch, resolving connectivity, performance and browser-compatibility issues.',
+      'Built AR experiences with AR Foundation and WebAR, delivered on both mobile and the browser.',
+      'Designed learning experiences and mini-games with the e-content team, turning instructional goals into interactive gameplay.',
     ],
   },
   {
@@ -39,31 +53,33 @@ export const experience = [
       { title: 'Junior Unity Developer', period: 'Nov 2023 – Dec 2023' },
     ],
     points: [
-      'Designed 2+ multiplayer prototypes using Mirror and PUN.',
-      'Developed and maintained VR solutions and training applications.',
-      'Integrated SDKs and services with published games.',
-      'Implemented matchmaking and server allocation using PlayFab services.',
-      'Architected custom shaders using Unity Shader Graph.',
-      'Wrote GraphQL and REST API calls.',
-      'Debugged with tools including the Unity Profiler and logcat.',
-      'Developed proof-of-concept projects using Unreal Engine.',
+      'Designed and built multiplayer prototypes with Mirror and Photon PUN, implementing client-server communication, object ownership, RPCs and state synchronization across clients.',
+      'Implemented matchmaking, lobby flow and server allocation on PlayFab, covering session setup and player connectivity.',
+      'Tracked down latency, sync and stability problems with the Unity Profiler and Logcat, and fixed the underlying networking and runtime performance issues.',
+      'Connected multiplayer gameplay systems to backend data through GraphQL and REST API integrations.',
+      'Developed and maintained VR training simulations used for staff onboarding and compliance.',
+      'Created custom Shader Graph shaders to meet project-specific visual requirements.',
+      'Built Unreal Engine proofs of concept to test feature feasibility across engines.',
     ],
   },
 ]
 
 export const education = [
-  { title: 'B.Sc. in Computers & AI', org: 'Cairo University', detail: 'GPA 3.21', year: '2023' },
+  { title: 'B.Sc. in Computers & Artificial Intelligence', org: 'Cairo University', detail: 'GPA 3.21', year: '2023' },
   { title: 'Machine Learning Specialization', org: 'Stanford University (Coursera)', detail: null, year: '2022' },
-  { title: 'Game Development with C# and Unity', org: 'Colorado University (Coursera)', detail: null, year: '2020' },
+  { title: 'Game Development with C# and Unity', org: 'University of Colorado (Coursera)', detail: null, year: '2020' },
 ]
 
+// The CV's groups and items. Addressables, Meta Quest, PC and Basic CI/CD are
+// from his earlier CV and were kept; the December 2026 one does not list them.
 export const skills = [
-  { group: 'Game Development', items: ['Unity', 'Unreal Engine', 'C#', 'C++', 'VR/AR SDKs', 'Shader Graph', 'Profiler', 'Animator', 'URP', 'Addressables'] },
-  { group: 'Multiplayer', items: ['Netcode for GameObjects', 'Photon Fusion', 'Mirror', 'PUN'] },
-  { group: 'Platforms', items: ['Android', 'iOS', 'WebGL', 'Meta Quest', 'PC'] },
-  { group: 'AI / ML', items: ['PyTorch', 'TensorFlow', 'NumPy', 'Pandas', 'Python tooling'] },
+  { group: 'Multiplayer & Networking', items: ['Mirror', 'Photon PUN', 'Photon Fusion', 'Netcode for GameObjects', 'PlayFab matchmaking', 'Client-server architecture', 'GraphQL / REST'] },
+  { group: 'Game Development', items: ['Unity 6', 'Unreal Engine', 'C#', 'C++', 'Shader Graph', 'URP', 'Animator', 'Unity Profiler', 'Addressables'] },
+  { group: 'Platforms', items: ['WebGL / HTML5', 'Android', 'iOS', 'VR', 'Meta Quest', 'AR Foundation', 'WebAR', 'PC'] },
+  { group: 'Web Games & Monetization', items: ['JavaScript', 'TypeScript', 'CrazyGames SDK', 'Rewarded, midgame & banner ads', 'Portrait & landscape layouts'] },
+  { group: 'AI / ML', items: ['Python', 'PyTorch', 'TensorFlow', 'NumPy', 'Pandas'] },
   { group: 'Tools', items: ['Git', 'Basic CI/CD', 'Firebase', 'PlayFab', 'ClickUp', 'SQL'] },
-  { group: 'Ways of working', items: ['Agile development', 'Mentoring', 'Technical documentation'] },
+  { group: 'Ways of working', items: ['Agile development', 'Mentoring', 'Technical documentation', 'Cross-team collaboration'] },
 ]
 
 // Who he is beyond the CV, from his own answers on 2026-09-24. In the first
