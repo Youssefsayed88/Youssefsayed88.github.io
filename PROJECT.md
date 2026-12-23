@@ -42,7 +42,7 @@ descriptions. Two things set this one apart:
 
 **Stack**: Vite 8.2 · vanilla JS · Three.js r185 (the robot only) · Plyr 3.8 (the video player only)
 **Physics engine**: none. One-way platforms stepped by hand in `src/game/physics.js`
-**Tests**: 14/14 headless (`npm test`) · 20/20 in-browser over CDP (`npm run verify`)
+**Tests**: 16/16 headless (`npm test`) · 21/21 in-browser over CDP (`npm run verify`)
 **Deployed**: the live site at <https://youssefsayed88.github.io> is still the
 showroom until the `platformer` branch is merged into `main` and pushed. `main` deploys through GitHub
 Actions, and the deploy is gated on `npm test`.
@@ -190,7 +190,7 @@ front door, the loading screen, the rotate-to-landscape panel (`Orientation`),
 
 ### What carried over
 
-- `Character.js` (now `src/robot/`) and the matcap generator.
+- `Character.js` (now `src/robot/`) and the matcap generator (replaced by the sketch shader in M14).
 - The movement model's devices and their tests, rewritten in pixels.
 - `Audio.js`, with new jump, landing, target and portal sounds.
 - `TouchControls.js`: the stick now runs sideways and a firm pull down drops
@@ -280,6 +280,13 @@ red pencil and a highlighter. Chosen from six mockups, which are kept under
 - **Red-pencil notes** state the level's real rules where they apply (where the
   robot drops in, that every line is a ledge, that half a row down is one hop).
   Decorative: `aria-hidden`, playing only, 1000px and wider.
+- **The robot is drawn too.** Same model and clips, but no longer shaded:
+  `src/robot/sketch.js` renders it to an off-screen target as surface data
+  (facing, depth, which material), and a second shader draws from that: an ink
+  line at every edge, red-pencil hatching on the body, ink hatching in the
+  shade, all read through a wobble that is redrawn 8 times a second (held
+  still under `prefers-reduced-motion`). Ink, paper and pencil are the
+  `--ink`, `--surface` and `--accent` tokens, re-read when the theme changes.
 - **Type.** Kalam (OFL, self-hosted in `public/fonts/`) for headings, notes and
   chrome; the body stays in the system face. Still no request off the site.
 - **Dark theme** is the same drawing as a blueprint. `classic.html` and
@@ -305,6 +312,51 @@ red pencil and a highlighter. Chosen from six mockups, which are kept under
   request plus the two font files, and prints as before.
 
 ---
+
+## 3d. Motion and feedback (2026-12-23, uncommitted)
+
+The page answers the robot, and the paper is no longer still.
+
+- **Backdrop** (`src/game/Backdrop.js`): pencil doodles on a fixed layer behind
+  the level: clouds, paper planes and birds drifting across, gears turning,
+  stars twinkling. Each has a depth and scrolls slower than the page; positions
+  wrap, so 16 doodles cover a page of any length. Fainter under 1100px, fewer
+  on a phone, held still under `prefers-reduced-motion`.
+- **Feedback** (`src/game/Fx.js`): the ledge underfoot is traced in red pencil
+  (`is-stood`, and a skill chip is highlighted), a ledge gives under a landing
+  (`is-landed`), a photo's tape flaps, and the feet kick up pencil dashes on a
+  landing, a jump and a sprint.
+- **Ambient**: a heading is highlighted as the robot reaches its section
+  (`is-reached`), the red-pencil notes boil, the portal has a turning ring and
+  a bobbing arrow, and the tally draws its new stroke.
+- **The rule**: a platform's own box is never transformed, because `Level.js`
+  measures it with `getBoundingClientRect`. Everything moves on
+  pseudo-elements, children, or elements that are not platforms.
+
+## 3e. The run: something to finish (2026-12-23, uncommitted)
+
+The level had things to look at but nothing to complete. Now it has a loop.
+
+- **To-do card** (`src/ui/Report.js`, `.mission`): taped beside the intro at
+  1180px and wider: reach the bottom, find every project, and the best time.
+- **Level report** (`.report`, in the ground above the contacts): appears the
+  first time the robot lands on the ground. Time down, projects found and a stamp (`stampFor` in
+  `src/game/progress.js`: 100% for every project in a run under 45s, Found
+  them all, Speedrun, Good eye, Passing through). "Back up for
+  the rest" warps to the top and restarts the clock; "Rub it out and start
+  over" clears everything.
+- **The clock** (`Run`, localStorage `level-run`) only counts while the robot
+  moves, and a run that used the rail, a deep link or the portal is "not
+  timed".
+- **Juice** (`Fx.pop`, `Fx.confetti`, `Avatar.bounce`, `Audio.tick`,
+  `Audio.fanfare`): the robot squashes on a hard landing and stretches on a
+  jump, closing a newly
+  found project pops "Found N of M", and finishing and the last project throw paper scraps. All of it is skipped under
+  `prefers-reduced-motion`.
+- **Camera**: on the ground the camera keeps the footer's contacts in view
+  (`Game.footer()` as the `keepVisible` fallback), because the player cannot
+  scroll and the report made the ground taller. Under 560px the report is
+  compacted.
 
 ## 4. Next phases
 
@@ -338,7 +390,7 @@ red pencil and a highlighter. Chosen from six mockups, which are kept under
   `chat-question`.
   Events: `choose-portfolio`, `open-project`, `play-video`, `project-link`,
   `deep-link`, `reach-section`, `portal`, `download-cv`, `contact`,
-  `switch-route`.
+  `switch-route`, `finish-level`.
 - Optional: replace the Ballpop! and Whack-a-Hole art (itch thumbnails);
   `scripts/encode-images.mjs` makes it a one-command job.
 
@@ -371,7 +423,7 @@ it are listed in §3.
 ```bash
 npm run dev       # regenerates classic.html, then serves on :5173
 npm test          # 14 headless checks: movement, platforms, reach model, markup, bubble placement, rail
-npm run verify    # builds, then drives real Chrome over CDP: 20 checks
+npm run verify    # builds, then drives real Chrome over CDP: 21 checks
 npm run build     # -> dist/
 npm run classic   # regenerate classic.html only
 
@@ -407,7 +459,7 @@ Gamepad: stick or d-pad, A jumps, X opens, down drops, L3 or left trigger sprint
 | `src/game/Game.js` | The loop: input → physics → card / dwell → avatar → camera; portal; deep links |
 | `src/game/Camera.js` | Scroll-position camera |
 | `src/game/Avatar.js` | The positioned robot element, hidden until the model loads; a capsule only if it never can |
-| `src/robot/` | Three.js robot in a small canvas: `Robot.js`, `Character.js`, `matcap.js` |
+| `src/robot/` | Three.js robot in a small canvas: `Robot.js`, `Character.js`, and `sketch.js`, the shader that draws it as an ink-and-pencil sketch |
 | `src/ui/Hud.js` · `src/ui/Bubble.js` | Section label and hint · the robot's chat bubble about a project or the portal |
 | `src/ui/Rail.js` | The section rail down the right side. A click teleports the robot to that section's first platform. `classic.html` has an inline copy that scrolls smoothly instead |
 | `src/ui/Modal.js` · `src/ui/player.js` | Project panel · Plyr setup |
@@ -415,6 +467,8 @@ Gamepad: stick or d-pad, A jumps, X opens, down drops, L3 or left trigger sprint
 | `platformer-smoke.mjs` | Headless checks (`npm test`) |
 | `scripts/verify-browser.mjs` | In-browser checks, including reachability at three widths |
 | `scripts/build-classic.mjs` | Generates `classic.html`, `sitemap.xml`, `robots.txt` |
+| `src/game/progress.js` · `src/ui/Report.js` | The run (timer, best time, the stamp earned) · the "To do" card at the top and the level report in the ground |
+| `scripts/shot.mjs` | Dev tool: screenshots the level with the robot stood on the spawn, a project, a skill and the ground. `node scripts/shot.mjs <out-dir> [width] [height]` |
 | `scripts/capture-og.mjs` | Screenshots the built level into `public/og.jpg` |
 | `src/core/analytics.js` | PostHog: the tag, `track()`, and the click-event attributes |
 | `src/chat/context.js` | **What the chatbot knows**: its rules and the prompt, built from `src/data` |

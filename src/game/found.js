@@ -28,10 +28,13 @@ export function tallyGroups(count) {
 }
 
 export default class Found {
-  constructor(ids) {
+  // `key` is where the list is kept: the same bookkeeping also remembers which
+  // ledges have been stood on (see progress.js).
+  constructor(ids, key = KEY) {
     this.known = new Set(ids)
+    this.key = key
     let stored = null
-    try { stored = window.localStorage.getItem(KEY) } catch { /* no storage */ }
+    try { stored = window.localStorage.getItem(key) } catch { /* no storage */ }
     this.ids = restore(stored, this.known)
   }
 
@@ -43,7 +46,13 @@ export default class Found {
   add(id) {
     if (!this.known.has(id) || this.ids.has(id)) return false
     this.ids.add(id)
-    try { window.localStorage.setItem(KEY, JSON.stringify([...this.ids])) } catch { /* no storage */ }
+    try { window.localStorage.setItem(this.key, JSON.stringify([...this.ids])) } catch { /* no storage */ }
     return true
+  }
+
+  // Start over: nothing found.
+  clear() {
+    this.ids = new Set()
+    try { window.localStorage.removeItem(this.key) } catch { /* no storage */ }
   }
 }

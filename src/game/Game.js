@@ -10,8 +10,12 @@ import Level from './Level.js'
 import Camera from './Camera.js'
 import Avatar from './Avatar.js'
 import Found from './found.js'
+import Run from './progress.js'
+import Report from '../ui/Report.js'
+import Fx from './Fx.js'
+import Backdrop from './Backdrop.js'
 import { createBody, stepBody } from './physics.js'
-import { BODY_HALF_WIDTH, PLAYER_HEIGHT } from './movement.js'
+import { BODY_HALF_WIDTH, PLAYER_HEIGHT, SPEED } from './movement.js'
 import { projects, WINGS } from '../data/projects.js'
 import { PROJECT_PARAM } from '../core/params.js'
 import { track } from '../core/analytics.js'
@@ -36,6 +40,12 @@ const PORTAL_REACH = 18
 // The robot shrinks into the portal before the camera leaves.
 const WARP_OUT = 0.22
 
+// Landings harder than this squash the robot.
+const SQUASH_LANDING = 320
+
+// The ground's own bottom padding, which the camera need not show. px.
+const FOOTER_SLACK = 36
+
 // Landings harder than this make a sound. A hop onto the next tag should not.
 const LOUD_LANDING = 700
 
@@ -50,6 +60,8 @@ export default class Game {
     this.camera = new Camera(this.level)
     this.avatar = new Avatar(root)
     this.audio = new Audio()
+    this.fx = new Fx(root)
+    this.backdrop = new Backdrop()
     this.hud = new Hud()
     this.rail = new Rail(document.getElementById('rail'), { onSelect: (id) => this.teleport(id) })
 
@@ -71,6 +83,7 @@ export default class Game {
       open ? this.audio.openPanel() : this.audio.closePanel()
       // Just finished with a project: a good moment to offer the chat again.
       if (!open) this.chat.nudge?.again()
+      if (!open) this.cheer()
     })
 
     this.projects = new Map(projects.map((p) => [p.id, p]))
@@ -82,6 +95,14 @@ export default class Game {
       if (this.found.has(p.id)) this.level.platformForProject(p.id)?.el.classList.add('is-found')
     }
     this.hud.setFound(this.found.count, this.found.total)
+
+    // A project found while its panel was opening is cheered when it closes.
+    this.cheering = false
+
+    // This trip down the page, and what it is scored on: see progress.js.
+    this.run = new Run()
+    this.report = new Report(root, { onUp: () => this.warp(), onReset: () => this.startOver() })
+    this.progress()
 
     // The chatbot, when the build has one (see src/chat/config.js). Its bar
     // sits where the touch controls are, so they make way while it is open.
@@ -160,9 +181,21 @@ export default class Game {
 
       this.body = step.body
       if (step.lost) this.body = this.spawnBody()
-      if (step.jumped) this.audio.jump()
+      if (step.jumped) {
+        this.audio.jump()
+        this.fx.jump(this.body)
+        this.avatar.bounce('jump')
+      }
+      if (step.impact > SQUASH_LANDING) this.avatar.bounce('land')
+      if (step.impact > 0) this.fx.land(this.body, this.level.byId.get(this.body.on), step.impact)
       if (step.impact > LOUD_LANDING) this.audio.land(step.impact)
-      if (input.move || input.jump || input.drop) this.hud.hideHint()
+      this.fx.stand(this.body.grounded ? this.level.byId.get(this.body.on) : null)
+      const moving = !!(input.move || input.jump || input.drop)
+      if (moving) this.hud.hideHint()
+
+      const under = this.body.grounded ? this.level.byId.get(this.body.on) : null
+      this.run.tick(delta, moving)
+      if (under?.solid && !this.run.done) this.finish()
 
       this.updateTarget(delta)
       this.enterSection(this.level.sectionAt(this.body.y))
@@ -171,7 +204,12 @@ export default class Game {
 
     this.avatar.update(this.body, delta)
     if (!this.paused && this.body.grounded) {
-      for (let i = 0; i < this.avatar.footfalls; i++) this.audio.footstep()
+      // Only a sprint kicks up dust: faster than the walk can go.
+      const dusty = Math.abs(this.body.vx) > SPEED * 1.15
+      for (let i = 0; i < this.avatar.footfalls; i++) {
+        this.audio.footstep()
+        if (dusty) this.fx.step(this.body, this.avatar.facing)
+      }
     }
 
     // The bubble follows the robot along the thumbnail, and the camera keeps it
@@ -180,9 +218,10 @@ export default class Game {
     this.bubble.tick(delta)
     this.bubble.place(this.speaker(), this.level.bounds)
     this.chat.place(this.speaker(), this.level.bounds, this.chatRoom())
-    this.camera.keepVisible = this.chat.isOpen ? this.chat.box : this.bubble.box
+    this.camera.keepVisible = (this.chat.isOpen ? this.chat.box : this.bubble.box) ?? this.footer()
     this.camera.reserveBottom = this.chat.reserve
     this.camera.update(this.body, delta)
+    this.backdrop.update(delta)
 
     // The portal's flight is over once the camera has reached the top: the
     // robot reappears and drops onto the name.
@@ -253,7 +292,70 @@ export default class Game {
     const id = section.id || section.label.toLowerCase()
     if (this.reached.has(id)) return
     this.reached.add(id)
+    // Its heading is run over with the highlighter as the robot arrives.
+    section.el?.classList.add('is-reached')
     track('reach-section', { section: id })
+  }
+
+  // Standing on the ground, the camera shows what is in it: the report and the
+  // contact details, which nobody can scroll to while the camera has the page.
+  footer() {
+    const ground = this.body.grounded ? this.level.byId.get(this.body.on) : null
+    return ground?.solid ? { top: ground.top, bottom: ground.bottom - FOOTER_SLACK } : null
+  }
+
+  // The counts, pushed to everything that shows them.
+  progress() {
+    const stats = {
+      found: this.found.count,
+      projects: this.found.total,
+      finished: this.run.finished,
+      best: this.run.best,
+    }
+    this.report.update(stats)
+    return stats
+  }
+
+  // The ground: the run is over, and the report comes up out of it.
+  finish() {
+    const result = this.run.finish()
+    const stats = this.progress()
+    this.report.finish(stats, result)
+    this.celebrate(null)
+    track('finish-level', {
+      seconds: result.time === null ? null : Math.round(result.time),
+      found: stats.found,
+    })
+  }
+
+  celebrate(word) {
+    const head = this.body.y - PLAYER_HEIGHT
+    this.audio.fanfare()
+    this.fx.confetti(this.body.x, head)
+    if (word) this.fx.pop(this.body.x, head - 26, word, 'fx-pop--word')
+  }
+
+  // The panel of a newly found project has just closed.
+  cheer() {
+    if (!this.cheering) return
+    this.cheering = false
+    const { count, total } = this.found
+    if (count === total) return this.celebrate('All found!')
+    this.audio.tick(count)
+    this.fx.pop(this.body.x, this.body.y - PLAYER_HEIGHT - 26, `Found ${count} of ${total}`, 'fx-pop--word')
+  }
+
+  // The report's way back to a clean page: every pin, red ledge and time
+  // forgotten, and the robot back at the top.
+  startOver() {
+    if (this.warping || this.paused) return
+    this.found.clear()
+    this.run.forget()
+    for (const el of this.root.querySelectorAll('.is-found')) el.classList.remove('is-found')
+    this.hud.setFound(0, this.found.total)
+    this.report.hide()
+    this.progress()
+    this.warp()
   }
 
   // What the chat bubble needs to decide whether it fits over the robot's head.
@@ -286,6 +388,8 @@ export default class Game {
     if (this.found.add(id)) {
       this.level.platformForProject(id)?.el.classList.add('is-found')
       this.hud.setFound(this.found.count, this.found.total)
+      this.cheering = true
+      this.progress()
     }
   }
 
@@ -296,6 +400,7 @@ export default class Game {
     track('portal')
     this.vanish((reduced) => {
       this.body = this.spawnBody()
+      this.run.restart()
       if (reduced) this.camera.snap(this.body)
       else this.camera.fly()
     })
@@ -305,6 +410,8 @@ export default class Game {
   // that section's first platform, the camera cut straight there.
   teleport(sectionId) {
     if (this.warping || this.paused) return
+    // Carried there: this trip is no longer one the clock can time.
+    this.run.carried = true
     this.vanish(() => {
       const first = document.getElementById(sectionId)?.querySelector('[data-platform]')
       const platform = first && this.level.byId.get(first.dataset.platform)
@@ -320,6 +427,7 @@ export default class Game {
   // reappears once the camera has arrived; see update().
   vanish(place) {
     this.warping = true
+    this.fx.stand(null)
     this.target?.el?.classList.remove('is-target')
     this.target = null
     this.bubble.hide()
@@ -356,6 +464,8 @@ export default class Game {
       this.bubble.measure()
       this.bubble.place(this.speaker(), this.level.bounds)
     }
+    // A breakpoint crossed changes how many ledges there are to stand on.
+    this.progress()
     if (this.chat.isOpen) {
       this.chat.measure()
       this.chat.place(this.speaker(), this.level.bounds, this.chatRoom())
@@ -367,6 +477,7 @@ export default class Game {
   showProject(id) {
     const platform = this.level.platformForProject(id)
     if (!platform || this.paused || this.warping) return
+    this.run.carried = true
     this.body = createBody((platform.left + platform.right) / 2, platform.top, platform.id)
     this.camera.snap(this.body)
     this.avatar.update(this.body, 0)
@@ -386,6 +497,7 @@ export default class Game {
       return
     }
 
+    this.run.carried = true
     this.body = createBody((platform.left + platform.right) / 2, platform.top, platform.id)
     this.camera.snap(this.body)
     this.avatar.update(this.body, 0)

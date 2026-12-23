@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import Character from './Character.js'
+import { SketchPass } from './sketch.js'
 import { PLAYER_HEIGHT } from '../game/movement.js'
 
 // The robot, drawn into a small transparent canvas that rides along with the
@@ -51,6 +52,9 @@ export default class Robot {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.setSize(width, height, false)
     this.renderer.setClearColor(0x000000, 0)
+    // The model is not shown as rendered: sketch.js draws it from what the
+    // render says about its surfaces.
+    this.sketch = new SketchPass(this.renderer, width, height)
 
     // Orthographic, so the robot is the same size in pixels wherever it is on
     // screen — the platforms it is standing on are flat and do not foreshorten.
@@ -85,7 +89,7 @@ export default class Robot {
       grounded,
       verticalVelocity: -verticalVelocity,
     })
-    this.renderer.render(this.scene, this.camera)
+    this.sketch.render(this.scene, this.camera, delta)
   }
 
   get footfalls() { return this.character.footfalls }

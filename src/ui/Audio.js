@@ -132,6 +132,19 @@ export default class Audio {
     osc.start(t); osc.stop(t + duration + 0.02)
   }
 
+  // A ledge stood on for the first time. A run of new ones climbs the scale,
+  // a semitone a ledge, and tops out after an octave.
+  tick(streak = 0) {
+    this.tone(660 * 2 ** (Math.min(streak, 12) / 12), 0.08, 'triangle', 0.05)
+  }
+
+  // The bottom of the page, or the last project found: a short rising arpeggio.
+  fanfare() {
+    ;[523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      setTimeout(() => this.tone(freq, i === 3 ? 0.4 : 0.16, 'triangle', 0.09), i * 110)
+    })
+  }
+
   // Landing on something that can be opened: a project, or the portal.
   target() { this.tone(880, 0.12, 'triangle', 0.07) }
 

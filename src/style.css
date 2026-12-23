@@ -135,7 +135,7 @@ html.has-door .controls__btn--exit { display: none; }
   content: ""; position: absolute; left: -2px; right: -2px; top: -5px; height: 22px; pointer-events: none;
   background:
     linear-gradient(var(--ink), var(--ink)) 0 5px / 100% var(--ledge) no-repeat,
-    repeating-linear-gradient(-58deg, color-mix(in srgb, var(--ink) 50%, transparent) 0 1.4px, transparent 1.4px 7px) 0 8px / 100% 8px no-repeat;
+    repeating-linear-gradient(-58deg, var(--hatch-ink, color-mix(in srgb, var(--ink) 50%, transparent)) 0 1.4px, transparent 1.4px 7px) 0 8px / 100% 8px no-repeat;
   filter: url(#pen);
 }
 .door__role { margin: 0.4rem 0 0; color: var(--faint); font-size: clamp(0.95rem, 2vw, 1.1rem); }
@@ -264,7 +264,7 @@ html.is-playing .level { touch-action: none; }
 [data-platform]::before {
   content: ""; position: absolute; z-index: 1; left: -2px; right: -2px; top: -5px; height: 22px;
   background:
-    linear-gradient(var(--ink), var(--ink)) 0 5px / 100% var(--ledge) no-repeat,
+    linear-gradient(var(--ledge-ink, var(--ink)), var(--ledge-ink, var(--ink))) 0 5px / 100% var(--ledge) no-repeat,
     repeating-linear-gradient(-58deg, color-mix(in srgb, var(--ink) 50%, transparent) 0 1.4px, transparent 1.4px 7px) 0 8px / 100% 8px no-repeat;
   filter: url(#pen);
   pointer-events: none;
@@ -328,7 +328,14 @@ html.is-playing .level { touch-action: none; }
 }
 /* Its number in red pencil, and the word run over with the highlighter. */
 .lv-heading__n { font-size: 0.55em; color: var(--accent); }
-.lv-heading__text { padding: 0 0.15em; margin-left: -0.15em; background: linear-gradient(transparent 58%, var(--hl) 58% 94%, transparent 0); }
+.lv-heading__text {
+  padding: 0 0.15em; margin-left: -0.15em;
+  background: linear-gradient(transparent 58%, var(--hl) 58% 94%, transparent 0) 0 0 / 100% 100% no-repeat;
+  transition: background-size 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s;
+}
+/* Playing, the highlighter goes over a heading as the robot reaches its
+   section (Game.js marks it). Anywhere else it is simply there. */
+html.is-playing [data-section]:not(.is-reached) .lv-heading__text { background-size: 0% 100%; }
 .lv-heading small { display: block; font-size: 1.05rem; font-weight: 400; line-height: 1.2; color: var(--faint); }
 
 /* ---------- Project shelves ---------- */
@@ -469,7 +476,7 @@ html.is-playing .level { touch-action: none; }
 /* A chip is too small to hatch: its ledge is the inked line alone. */
 .lv-tag::before {
   left: 7px; right: 5px;
-  background: linear-gradient(var(--ink), var(--ink)) 0 5px / 100% var(--ledge) no-repeat;
+  background: linear-gradient(var(--ledge-ink, var(--ink)), var(--ledge-ink, var(--ink))) 0 5px / 100% var(--ledge) no-repeat;
 }
 
 /* ---------- Testimonials ---------- */
@@ -565,14 +572,16 @@ html:not(.is-playing) .avatar { display: none; }
   left: calc(var(--player-h) * -0.22);
   width: calc(var(--player-h) * 0.44); height: var(--player-h);
   border-radius: 999px;
-  background: #f0913c;
+  /* Drawn like the robot it stands in for: inked round, pencilled in. */
+  border: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
 }
 .avatar.no-robot .avatar__placeholder { display: block; }
 .avatar__placeholder::after {
   content: ""; position: absolute; top: 17%; right: 8%;
   width: 48%; height: 13%; border-radius: 999px;
-  /* The robot's visor, the same in either theme. */
-  background: #1f1f24;
+  /* The robot's visor. */
+  background: var(--ink);
 }
 .is-facing-left .avatar__placeholder::after { right: auto; left: 8%; }
 
@@ -896,15 +905,6 @@ html:not(.is-playing) { scroll-behavior: smooth; }
 /* Chrome                                                                  */
 /* ====================================================================== */
 
-.wip {
-  position: fixed; z-index: 12; margin: 0; pointer-events: none;
-  left: max(1.5rem, env(safe-area-inset-left));
-  bottom: max(1.5rem, env(safe-area-inset-bottom));
-  font-family: var(--hand); font-size: 1rem; color: var(--faint); rotate: -2deg;
-}
-/* A desktop has the legend along the bottom; the label rides above it. */
-html.is-playing:not(.has-touch-controls) .wip { bottom: 3.4rem; }
-
 /* ---------- Corner controls ---------- */
 /* A strip along the top of the sheet: the tally of projects found on the
    left, the tools on the right. */
@@ -1120,8 +1120,98 @@ html.is-chatting .chat-nudge { display: none; }
 }
 @keyframes dock-in { from { opacity: 0; translate: -50% 12px; } }
 .chat-dock .chat__close { position: absolute; top: -0.8rem; right: 1rem; }
-/* The work-in-progress label sits exactly where the bar goes. */
-html.is-chatting .wip { display: none; }
+
+/* ---------- Alive ---------- */
+/* Everything here is drawn on pseudo-elements, on children, or on elements
+   that are not platforms. A platform's own box is never transformed: Level.js
+   measures it, and a transform would move the ground under the robot. */
+
+/* Doodles in the margins, drifting; see src/game/Backdrop.js. Behind the
+   page's content and above its paper. */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+html:not(.is-playing) .backdrop, html.has-door .backdrop { display: none; }
+.backdrop__doodle {
+  position: absolute; left: 0; top: 0; display: block; will-change: transform;
+  color: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.backdrop__doodle.is-accent { color: color-mix(in srgb, var(--accent) 42%, transparent); }
+.backdrop__doodle svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.backdrop__doodle svg * { vector-effect: non-scaling-stroke; }
+/* No margins to draw in: fainter, so they stay behind the text. */
+@media (max-width: 1100px) {
+  .backdrop__doodle { color: color-mix(in srgb, var(--ink) 13%, transparent); }
+  .backdrop__doodle.is-accent { color: color-mix(in srgb, var(--accent) 24%, transparent); }
+}
+
+/* The ledge underfoot is gone over in red pencil, and a skill chip is
+   highlighted while the robot is on it. */
+[data-platform].is-stood { --ledge-ink: var(--accent); }
+.lv-tag { transition: background-color 0.25s ease; }
+.lv-tag.is-stood { background-color: color-mix(in srgb, var(--hl) 60%, var(--surface)); }
+
+/* A ledge gives under a landing and springs back; Fx.js's GIVE_MS matches. */
+[data-platform].is-landed::before { animation: ledge-give 0.42s cubic-bezier(0.3, 0.6, 0.3, 1); }
+@keyframes ledge-give {
+  25% { transform: translateY(4px) scaleY(0.8); }
+  55% { transform: translateY(-2px); }
+  80% { transform: translateY(1px); }
+}
+/* A photo's tape flaps when it is landed on, or pointed at. */
+.lv-thumb.is-landed .lv-thumb__tape, .lv-thumb:hover .lv-thumb__tape { animation: tape-flap 0.5s ease-out; }
+.lv-thumb.is-landed .lv-thumb__pin { animation: pin-knock 0.45s ease-out; }
+@keyframes tape-flap {
+  25% { transform: rotate(7deg) scale(1.06); }
+  55% { transform: rotate(-5deg); }
+  80% { transform: rotate(2deg); }
+}
+@keyframes pin-knock {
+  30% { transform: translateY(3px) scale(0.9); }
+  65% { transform: translateY(-2px); }
+}
+/* The caption under the photo the robot is standing on. */
+.lv-thumb__cap { transition: color 0.2s ease; }
+.lv-thumb.is-target .lv-thumb__cap, .lv-thumb:hover .lv-thumb__cap { color: var(--accent); }
+
+/* Pencil dashes kicked up by the feet: a little arc that flies out, turns
+   and fades. Placed at the feet by Fx.js, in level coordinates. */
+.fx-puff {
+  position: absolute; z-index: 4; width: 11px; height: 7px; margin: -7px 0 0 -5px;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 85%, transparent); border-radius: 50%;
+  pointer-events: none;
+  animation: fx-puff 0.5s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+.fx-puff--dash { width: 2px; height: 9px; margin: 0 0 0 -1px; border: 0; border-radius: 1px; background: color-mix(in srgb, var(--ink) 85%, transparent); animation-duration: 0.32s; }
+@keyframes fx-puff {
+  from { opacity: 0.9; transform: none; }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1.5); }
+}
+
+/* The red-pencil notes boil a little, the way a line redrawn by hand does. */
+@media (min-width: 1000px) {
+  html.is-playing .lv-note { animation: boil 0.75s steps(1) infinite; }
+}
+@keyframes boil {
+  33% { transform: translate(0.7px, -0.5px) rotate(0.5deg); }
+  66% { transform: translate(-0.6px, 0.6px) rotate(-0.45deg); }
+}
+
+/* The portal: a dashed ring turning behind an arrow that keeps pointing up. */
+.portal::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 2.3rem; height: 2.3rem; margin: -1.15rem 0 0 -1.15rem;
+  border: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 50%;
+  animation: portal-turn 9s linear infinite; pointer-events: none;
+}
+.portal:hover::before, .portal:focus-visible::before { animation-duration: 2.5s; }
+.portal__arrow { position: relative; display: inline-block; animation: portal-bob 1.3s ease-in-out infinite; }
+@keyframes portal-turn { to { transform: rotate(360deg); } }
+@keyframes portal-bob { 50% { transform: translateY(-5px); } }
+
+/* A project found: the count jumps and the newest stroke is drawn in. */
+.found__count { display: inline-block; }
+.found.is-bumped .found__count { animation: found-bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.found.is-bumped .found__group:last-child i:last-child { transform-origin: 50% 0; animation: stroke-in 0.35s ease-out; }
+@keyframes found-bump { 35% { transform: scale(1.35) rotate(-4deg); } }
+@keyframes stroke-in { from { transform: scaleY(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1129,4 +1219,117 @@ html.is-chatting .wip { display: none; }
     transition-duration: 0.001ms !important;
   }
   html { scroll-behavior: auto !important; }
+}
+
+/* ---------- The run: the to-do card, the level report ---------- */
+/* See src/game/progress.js. */
+
+/* A tick or a word in red pencil, rising off the robot. Placed by Fx.js. */
+.fx-pop {
+  position: absolute; z-index: 6; pointer-events: none; translate: -50% -100%;
+  font-family: var(--hand); font-style: normal; font-weight: 700; font-size: 1.3rem; line-height: 1; white-space: nowrap;
+  color: var(--accent); text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper);
+  animation: fx-pop 0.8s ease-out forwards;
+}
+.fx-pop--word { font-size: 1.6rem; animation-duration: 1.9s; }
+@keyframes fx-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.5) rotate(var(--tilt)); }
+  18% { opacity: 1; transform: translateY(-6px) scale(1.2) rotate(var(--tilt)); }
+  30% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); }
+  75% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-36px) scale(1) rotate(var(--tilt)); }
+}
+
+/* Scraps of tape and pencil, thrown up and falling. */
+.fx-scrap {
+  position: absolute; z-index: 6; width: 10px; height: 6px; pointer-events: none;
+  animation: fx-scrap 1.4s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+.fx-scrap--0 { background: var(--accent); }
+.fx-scrap--1 { background: #ffd95c; }
+.fx-scrap--2 { background: #9fd8b8; }
+.fx-scrap--3 { width: 2px; height: 11px; background: var(--ink); }
+@keyframes fx-scrap {
+  from { opacity: 1; transform: none; }
+  55% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); }
+  to { opacity: 0; transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 110px)) rotate(calc(var(--turn) * 1.6)); }
+}
+
+/* The robot squashes on a landing and stretches into a jump. */
+.avatar.is-squashed .avatar__robot, .avatar.is-squashed .avatar__placeholder { animation: avatar-squash 0.28s ease-out; }
+.avatar.is-stretched .avatar__robot, .avatar.is-stretched .avatar__placeholder { animation: avatar-stretch 0.24s ease-out; }
+@keyframes avatar-squash { 30% { transform: scale(1.18, 0.8); } 65% { transform: scale(0.96, 1.06); } }
+@keyframes avatar-stretch { 35% { transform: scale(0.86, 1.16); } }
+
+/* The to-do card, taped up beside the name where a wide page has a margin. */
+.lv-intro { position: relative; }
+.mission { display: none; }
+@media (min-width: 1180px) {
+  html.is-playing .mission {
+    display: block; position: absolute; z-index: 1; right: 0.5rem; top: 7.5rem; width: 17.5rem;
+    padding: 1.15rem 1.25rem 0.9rem; rotate: 1.5deg;
+    background: var(--surface); border: 1.5px solid var(--ink); box-shadow: 3px 4px 0 var(--shadow);
+    font-family: var(--hand); color: var(--ink);
+  }
+}
+.mission::before {
+  content: ""; position: absolute; left: 50%; top: -0.75rem; width: 5.5rem; height: 1.4rem; margin-left: -2.75rem;
+  background: var(--tape); rotate: -3deg;
+}
+.mission__title { margin: 0 0 0.35rem; font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+.mission__list { margin: 0; padding: 0; list-style: none; font-size: 1.08rem; line-height: 1.3; }
+.mission__list li { position: relative; padding: 0.2rem 0 0.2rem 1.75rem; }
+.mission__list li::before {
+  content: ""; position: absolute; left: 0; top: 0.38rem; width: 1rem; height: 1rem;
+  border: 1.5px solid var(--ink); border-radius: 3px 2px 4px 2px;
+}
+.mission__list li.is-done { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--accent); }
+.mission__list li.is-done::after {
+  content: "\2713"; position: absolute; left: 0.1rem; top: -0.3rem;
+  font-size: 1.6rem; font-weight: 700; color: var(--accent);
+}
+.mission__list b { display: inline-block; color: var(--accent); white-space: nowrap; }
+.mission__best { margin: 0.55rem 0 0; padding-top: 0.4rem; border-top: 1.5px dashed var(--faint); color: var(--muted); font-size: 0.98rem; }
+.mission__best[hidden] { display: none; }
+
+/* The level report: an index card that comes up out of the ground the first
+   time the robot lands on it, stamped. */
+.report {
+  position: relative; max-width: 34rem; margin: 0 auto 1.5rem; padding: 0.9rem 1.4rem 1rem; rotate: -0.6deg;
+  background: var(--surface); border: 1.5px solid var(--ink); box-shadow: 3px 4px 0 var(--shadow);
+  font-family: var(--hand); color: var(--ink); text-align: left;
+  animation: report-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.report[hidden] { display: none; }
+.report__title { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+.report__rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem 1rem; margin: 0.45rem 0 0.6rem; }
+.report__rows dt { color: var(--faint); font-size: 0.95rem; line-height: 1.2; }
+.report__rows dd { margin: 0; font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+.report__stamp {
+  position: absolute; right: 1rem; top: 0.65rem; margin: 0; padding: 0.15rem 0.75rem 0.05rem; rotate: 5deg;
+  border: 2.5px solid var(--accent); border-radius: 7px 5px 8px 5px;
+  color: var(--accent); font-size: 1.3rem; font-weight: 700; line-height: 1.3;
+}
+.report.is-stamped .report__stamp { animation: stamp 0.45s 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
+.report__next { margin: 0 0 0.7rem; color: var(--muted); font-size: 1.05rem; line-height: 1.35; }
+.report__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
+.report__btn {
+  appearance: none; margin: 0; padding: 0.3rem 0.95rem; cursor: pointer;
+  font: inherit; font-size: 1rem; line-height: 1.3; color: var(--ink);
+  background: color-mix(in srgb, var(--hl) 70%, var(--surface)); border: 1.5px solid var(--ink); border-radius: 999px;
+}
+.report__btn--quiet { background: transparent; border-style: dashed; color: var(--muted); }
+.report__btn:hover, .report__btn:focus-visible { border-color: var(--accent); color: var(--accent); }
+@keyframes report-in { from { opacity: 0; transform: translateY(20px) rotate(2deg); } }
+@keyframes stamp { from { opacity: 0; transform: scale(2.6) rotate(-14deg); } }
+@media (max-width: 560px) {
+  .report { padding: 0.8rem 1rem 0.9rem; }
+  .report__rows { gap: 0.3rem 0.6rem; }
+  .report__rows dd { font-size: 1.15rem; }
+  .report__title { font-size: 1.3rem; }
+  .report__stamp { right: 0.7rem; top: 0.6rem; padding: 0.05rem 0.5rem 0; font-size: 1.05rem; border-width: 2px; }
+  /* The ground has to fit over the touch controls on a short phone. */
+  .report__next { display: none; }
+  .report__btn { padding: 0.25rem 0.7rem; font-size: 0.92rem; }
+  .report { margin-bottom: 1rem; }
 }

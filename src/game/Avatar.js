@@ -66,6 +66,15 @@ export default class Avatar {
 
   get ready() { return this.el.classList.contains('has-robot') }
 
+  // Squash on a landing, stretch on a jump. On the robot's own element, which
+  // is nobody's platform; the stylesheet's `avatar-squash` and `-stretch`.
+  bounce(kind) {
+    const cl = this.el.classList
+    cl.remove('is-squashed', 'is-stretched')
+    void this.el.offsetWidth
+    cl.add(kind === 'land' ? 'is-squashed' : 'is-stretched')
+  }
+
   setWarping(warping) {
     this.el.classList.toggle('is-warping', warping)
   }

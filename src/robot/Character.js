@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { matcapMaterial } from './matcap.js'
+import { KIND, surfaceMaterial } from './sketch.js'
 
 // The visible player: a rigged GLB with baked clips, blended by how fast the
 // character controller is actually moving.
@@ -8,15 +8,18 @@ import { matcapMaterial } from './matcap.js'
 // Model: "RobotExpressive" by Tomás Laulhé (quaternius), CC0, modifications by
 // Don McCurdy. See public/models/README.md. It is used here for three reasons
 // that matter more than its looks: it is 464 kB, it is CC0 so nothing has to be
-// attributed in the UI, and it ships flat untextured materials — which convert
-// to matcap exactly, so the character lands in the same lightless world as the
-// level instead of dragging in the lights nothing else in this project has.
+// attributed in the UI, and it ships flat untextured materials. Nothing of
+// their colour is kept: the model only supplies the form, and sketch.js draws
+// it in the page's ink and pencil.
 
 const MODEL_URL = 'models/character.glb'
 
-// Kept in step with SPECS.player in Materials.js: the capsule this model
-// replaces was this colour, and so is the Games wing's accent.
-const PLAYER_COLOR = '#f0913c'
+// The model's body material, which is the part coloured in with the pencil.
+const BODY_MATERIAL = 'Main'
+
+// Below this lightness one of the model's other materials is inked in solid
+// (the joints, the face); above it, it is left as bare paper.
+const DARK_BELOW = 0.25
 
 // Match the capsule collider: 2 * (HALF_HEIGHT + RADIUS) from Player.js. The
 // GLB is scaled to this rather than trusted, so swapping the model for another
@@ -149,7 +152,7 @@ export default class Character {
 
     model.traverse((child) => {
       if (!child.isMesh) return
-      child.material = this.matcapFor(child.material)
+      child.material = this.surfaceFor(child.material)
       // Skinned bounds are computed from the bind pose, so an arm thrown wide
       // mid-clip can cull the whole mesh. Fourteen meshes; not worth the risk.
       child.frustumCulled = false
@@ -203,24 +206,14 @@ export default class Character {
     this.ready = true
   }
 
-  // The GLB's three materials are flat colours with no textures, so each one
-  // becomes a matcap built from that same colour and the scene keeps its single
-  // shading model. The body colour is pinned to the palette's player orange
-  // rather than the model's own, so the character reads as *the player* in the
-  // colour the rest of the UI already uses for them.
-  matcapFor(source) {
-    const isBody = source.name === 'Main'
-    const base = isBody ? PLAYER_COLOR : `#${source.color.getHexString()}`
-    return matcapMaterial(`character:${source.name}:${base}`, {
-      base,
-      rim: mix(base, '#ffffff', 0.55),
-      ambient: 0.5,
-      key: 0.66,
-      fill: 0.24,
-      rimGain: 0.6,
-      shininess: 30,
-      specGain: isBody ? 0.4 : 0.26,
-    })
+  // The GLB's three materials are flat colours with no textures. Each becomes
+  // one of the three ways sketch.js fills a surface: the body in the page's
+  // pencil colour, so the character reads as *the player* in the colour the
+  // rest of the UI already uses for them; dark parts inked in; the rest paper.
+  surfaceFor(source) {
+    if (source.name === BODY_MATERIAL) return surfaceMaterial(KIND.body)
+    const hsl = source.color.getHSL({})
+    return surfaceMaterial(hsl.l < DARK_BELOW ? KIND.dark : KIND.plain)
   }
 
   // `speed` is planar m/s, `verticalVelocity` signs the airborne pose.
@@ -305,7 +298,3 @@ export default class Character {
 
 const lerp = (a, b, t) => a + (b - a) * t
 const fract = (x) => x - Math.floor(x)
-
-function mix(a, b, t) {
-  return `#${new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()}`
-}

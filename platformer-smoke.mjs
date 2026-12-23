@@ -16,6 +16,7 @@ import { levelMarkup, sentences, railMarkup, SECTIONS } from './src/level/markup
 import { railProgress } from './src/ui/Rail.js'
 import { placeBubble, BUBBLE_GAP } from './src/game/bubble.js'
 import Found, { restore, tallyGroups } from './src/game/found.js'
+import { clock, stampFor, restoreRun, FAST } from './src/game/progress.js'
 import { projects, formatAsOf } from './src/data/projects.js'
 import { skills, experience, summary } from './src/data/profile.js'
 import { testimonials } from './src/data/testimonials.js'
@@ -299,6 +300,24 @@ function run(body, platforms, { fps = 60, seconds = 1, intent = () => ({}) } = {
       && groups.join(' ') === '- 3 5 5+5+2' && undated.length === 0 && formatAsOf('2026-12-23') === '23 Dec 2026',
     `restored ${kept.size} of 4 stored ids; add: ${first}, again ${again}, unknown ${unknown}; tallies ${groups.join(' | ')}; ` +
     `${withStats.length} projects with figures` + (undated.length ? `, undated: ${undated.join(', ')}` : ', all dated'))
+}
+
+{
+  const all = { found: 18, projects: 18, time: 30 }
+  const stamps = [
+    stampFor(all),
+    stampFor({ ...all, time: 300 }),
+    stampFor({ ...all, found: 4, time: FAST - 1 }),
+    stampFor({ ...all, found: 4, time: 300 }),
+    stampFor({ ...all, found: 0, time: null }),
+  ]
+  const bad = restoreRun('not json')
+  const kept = restoreRun(JSON.stringify({ finished: true, best: 52.4 }))
+  check('the run clock reads m:ss, the stamp follows what was done, and a damaged save starts clean',
+    clock(67) === '1:07' && clock(5) === '0:05'
+      && stamps.join(' | ') === '100% | Found them all | Speedrun | Good eye | Passing through'
+      && bad.finished === false && bad.best === null && kept.finished === true && kept.best === 52.4,
+    `clock ${clock(67)}, ${clock(5)}; stamps ${stamps.join(' | ')}; damaged save: finished ${bad.finished}, best ${bad.best}`)
 }
 
 const failed = results.filter((r) => !r.pass)

@@ -26,6 +26,13 @@ export default class Hud {
   setFound(count, total) {
     if (!this.foundEl) return
     this.foundEl.hidden = false
+    // A new stroke is drawn in; the first count of a visit just appears.
+    if (this.foundCount !== undefined && count > this.foundCount) {
+      this.foundEl.classList.remove('is-bumped')
+      void this.foundEl.offsetWidth
+      this.foundEl.classList.add('is-bumped')
+    }
+    this.foundCount = count
     this.foundEl.querySelector('.found__tally').innerHTML = tallyGroups(count)
       .map((n) => `<span class="found__group${n === 5 ? ' is-full' : ''}">${'<i></i>'.repeat(Math.min(n, 4))}</span>`).join('')
     this.foundEl.querySelector('.found__count').textContent = `${count} of ${total}`
